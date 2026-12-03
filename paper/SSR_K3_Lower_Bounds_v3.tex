@@ -124,13 +124,14 @@ with independent pure-Rust polynomial/Krawczyk certificates and 250-digit arithm
   $r(n, 3) \ge \frac{1}{5980}\, n^{-31/2}$ and
   $|\Delta|_{\mathrm{even}} \ge \frac{16384}{1495}\, n^{-31/2}$.
 
-  \item \textbf{Elementary Arbitrary-Rank Galois-Tower Formalization and $P$-Smooth Observation.}
+  \item \textbf{Lean~4 Formalization of Cheng's Multiplicative-Basis Theorem and
+  Galois-Tower Refinements.}
   Using a pure finite-rank $\Z$-algebra $\mathrm{SqrtTower}(d)$ (zero Galois-theory
-  imports), we formalize arbitrary $\F_2$-rank $d = 2k - r$ separation bounds
-  ($n^{-(2^{d-1}-1/2)}$ in general, $n^{-(2^{d-2}-1/2)}$ on an odd hyperplane) together
-  with the elementary observation that $P$-smooth integers ($d = \pi(P)$ primes) satisfy
-  $|\Delta| \ge (2k)^{-(2^d - 1)} n^{-(2^{d-1} - 1/2)}$ with an $n$-exponent independent
-  of $k$.
+  imports), we formalize Cheng's multiplicative-basis separation theorem~\cite{Cheng06,ChengLi11}
+  ($|\Delta| \ge (2k\sqrt{n})^{-(2^d - 1)}$ for inputs generated multiplicatively by a
+  basis of size $d$, including $P$-smooth integers with $d = \pi(P)$) and extend the
+  formalization with a $2^{2^{d-1}}$-fold even-parity boost and odd-hyperplane degree
+  halving ($n^{-(2^{d-2}-1/2)}$ under even-size square relations).
 \end{enumerate}
 \end{abstract}
 
@@ -166,11 +167,18 @@ of the remaining $2^{2k-1} - 1$ conjugates by $2k\sqrt{n}$:
   r(n, k) \;\ge\; (2k \sqrt{n})^{-(2^{2k-1} - 1)}
   \;=\; (2k)^{-(2^{2k-1} - 1)}\, n^{-(2^{2k-2} - 1/2)}.
 \end{equation}
-On the constructive upper-bound side, Qian and Wang~\cite{QianWang06} proved
-$r(n, k) = O(n^{-2k + 3/2})$, recently tightened by a full factor of $n$ to
-$r(n, k) = O(n^{-2k + 1/2})$ (formalized in Lean~4 through $k = 5$ and constructed through
-$k = 6$ in~\cite{BesevicUpperV3}, while M.~Glisse's tables~\cite{TOPP33} record exact
-optimal $k = 2$ values up to $n = 312\,563$).
+On the constructive upper-bound side, Ronald Graham observed $r(n, k) = O(n^{-(k - 1/2)})$
+via Prouhet--Tarry--Escott (PTE) identities (as noted in~\cite{QianWangISORA06,Steinerberger24});
+Qian and Wang~\cite{QianWang06,QianWangISORA06} proved $r(n, k) = O(n^{-2k + 3/2})$ using
+linear radicands (including the $k = 2$ upper witness $|\sqrt{m} - 2\sqrt{m+1} + \sqrt{m+2}| < \frac{1}{4} m^{-3/2}$
+in~\cite[Lemma~1]{QianWangISORA06}), recently tightened by a full factor of $n$ to
+$r(n, k) = O(n^{-2k + 1/2})$ via quadratic radicands (formalized in Lean~4 through $k = 5$
+and constructed through $k = 6$ in~\cite{BesevicUpperV3}, while M.~Glisse's
+tables~\cite{TOPP33} record exact optimal $k = 2$ values up to $n = 312\,563$).
+On the lower-bound side for small integers, Cheng~\cite{Cheng06} and
+Cheng--Li~\cite{ChengLi11} proved multiplicative-basis bounds yielding $R(n, k) = 2^{O(n/\log n)}$
+for $n \le c k \log k$, and Cheng--Meng--Sun--Chen~\cite{ChengMengSunChen10} introduced
+lattice-reduction lower bounds.
 
 \subsection{Scope and Structure of the Results}
 
@@ -187,17 +195,18 @@ inputs $a_i, b_j \in [m, m + L]$} (Sections~\ref{sec:narrow} and~\ref{sec:spread
   \item In the \emph{narrow-window regime} ($2k\, L^{k+1} \le m$ for general $k$,
   $L \le m^{1/2}$ for $k = 2$, and $L \le m^{1/3}$ for $k = 3$), Section~\ref{sec:narrow}
   proves a \textbf{linear exponent $-(k - \frac{1}{2})$ completely independent of $L$}.
-  The link between small SSR gaps and Prouhet--Tarry--Escott (PTE) identities is classical
-  (used constructively in~\cite{QianWang06} to obtain upper bounds); here we turn Newton
-  power-sum divisibility and $3$-convexity into matching lower bounds. Our exponent
-  $-(k - \frac{1}{2})$ is proved optimal (together with exact asymptotic constants $1/4$
-  and $3/4$) in Lean~4 at $k = 2$ and $k = 3$, and is optimal in exponent for every $k$
-  admitting an ideal PTE solution of size $k$ (known for $k \le 10$ and
-  $k = 12$~\cite{BorweinIngalls94}). Because known small-gap
-  constructions~\cite{QianWang06,BesevicUpperV3} place all $2k$ radicands inside a
-  localized window around a large base $m$, this proves an explicit lower threshold
-  $L = \Omega_k(n^{1/(k+1)})$ ($L > m^{1/2}$ at $k = 2$, $L > m^{1/3}$ at $k = 3$) on the
-  window width required to beat $n^{-(k - 1/2)}$.
+  The upper-bound link between small SSR gaps and Prouhet--Tarry--Escott (PTE) identities
+  is due to Ronald Graham (see~\cite{QianWangISORA06,Steinerberger24}), and the $k = 2$
+  upper constant $1/4$ already appears in~\cite[Lemma~1]{QianWangISORA06}; here we prove
+  the \emph{matching lower bounds over the entire narrow window} via Newton power-sum
+  divisibility and Rolle $3$-convexity. Our exponent $-(k - \frac{1}{2})$ is matched with
+  exact asymptotic constants $1/4$ ($k = 2$) and $3/4$ ($k = 3$) from both sides in Lean~4,
+  and is optimal in exponent for every $k$ admitting an ideal PTE solution of size $k$
+  (known for $k \le 10$ and $k = 12$~\cite{BorweinIngalls94}). Because known small-gap
+  constructions~\cite{QianWang06,QianWangISORA06,BesevicUpperV3} place all $2k$ radicands
+  inside a localized window around a large base $m$, this proves an explicit lower
+  threshold $L = \Omega_k(n^{1/(k+1)})$ ($L > m^{1/2}$ at $k = 2$, $L > m^{1/3}$ at $k = 3$)
+  on the window width required to beat $n^{-(k - 1/2)}$.
   \item In the complementary \emph{wide-window regime} (arbitrary $L \ge 1$, including
   $L \asymp n^{1/2}$), Section~\ref{sec:spread} proves an unconditional all-$k$ Spread-$L$
   bound via the Balanced Parseval identity, saving $N_{\mathrm{bal}}(k) = \frac{1}{2}\binom{2k}{k} - 1$
@@ -221,7 +230,7 @@ Spread-$L$ (all $L \ge 1$), $k = 2, 3, 4$ & $n^{-E_k}$ & $k=3$ only & All $k \ge
 All $k \ge 2$ generic (norm const) & $(2k)^{-2E_k} n^{-E_k}$ & $e^{-1/2}(2kn)^{-E_k}$ & $\mathbf{\frac{1}{2e}(\frac{3}{2}kn)^{-E_k}}$ ($26.2\times$ at $k=3$, $2.60\times 10^7\times$ at $k=4$) \\
 All $k \ge 2$ even parity (norm const) & $(2k)^{-2E_k} n^{-E_k}$ & $\sqrt{2/e}\,(kn)^{-E_k}$ & $\mathbf{\frac{1}{\sqrt{2}\,e}(\frac{3}{4}kn)^{-E_k}}$ ($10^{83.81}\times$ BFMS at $k=4$) \\
 $k = 3$ norm-method floor (gen.\ / even) & $6^{-31} n^{-31/2}$ & $\frac{1}{5981} / \frac{65536}{5981}$ & $\mathbf{\frac{1}{5980} / \frac{16384}{1495}}\, n^{-31/2}$ (exact norm-method ceiling) \\
-$\F_2$-rank $d$ tower / $P$-smooth obs. & $n^{-E_k}$ & $r = 1$ only & Arbitrary rank $d = 2k-r$ ($-E_d$); $P$-smooth $(2k)^{-(2^d-1)} n^{-(2^{d-1}-1/2)}$ \\
+$\F_2$-rank $d$ tower (Cheng~\cite{Cheng06}) & $n^{-E_k}$ & $r = 1$ only & Lean~4 form.\ of Cheng~\cite{Cheng06} ($P$-sm); parity \& odd-hyperplane ($-E_{d-1}$) \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -312,10 +321,11 @@ In particular, $r_{[m, m + L]}(k) = \Omega_k(m^{-(k - 1/2)})$ with zero dependen
 throughout $L \le (m / (2k))^{1/(k+1)}$.
 \end{theorem}
 
-\begin{remark}[Sharpness and Ideal Prouhet--Tarry--Escott Solutions]
+\begin{remark}[Sharpness, Graham's PTE Bound, and Ideal PTE Solutions]
 \label{rem:pte}
-The connection between small SSR gaps and Prouhet--Tarry--Escott (PTE) identities is
-classical and was already exploited constructively by Qian and Wang~\cite{QianWang06}.
+The constructive upper bound $O_k(n^{-(k - 1/2)})$ obtained by applying
+Prouhet--Tarry--Escott (PTE) identities to square roots is due to Ronald Graham
+(see Qian--Wang~\cite{QianWangISORA06} and Steinerberger~\cite{Steinerberger24}).
 Specifically, any \emph{ideal} PTE solution of size $k$ --- two multisets
 $\{u_1, \dots, u_k\} \ne \{v_1, \dots, v_k\} \subset [0, L_k]$ matching all power sums
 $p_1, \dots, p_{k-1}$ --- yields an upper bound
@@ -351,8 +361,10 @@ $|R_{\mathrm{diff}}| \le \frac{r |c_r|}{2 m^r}$, hence
 since $r |c_r|$ is decreasing in $r \ge 1$ and $m \ge 1$.
 \end{proof}
 
-At $k = 2$, an exact rationalized analysis removes the $L^3 \lesssim m$ restriction and
-reaches the sharp width $L \le \sqrt{m}$ with the exact optimal constant $1/4$:
+At $k = 2$, the upper witness $|\sqrt{m} - 2\sqrt{m + 1} + \sqrt{m + 2}| < \frac{1}{4} m^{-3/2}$
+already appears in Qian and Wang~\cite[Lemma~1]{QianWangISORA06}. An exact rationalized
+lower-bound analysis removes the $L^3 \lesssim m$ restriction and matches this constant
+$1/4$ over the entire window $L \le \sqrt{m}$:
 
 \begin{theorem}[Exact Two-Sided $k = 2$ Narrow-Window Separation up to $L \le \sqrt{m}$]
 \label{thm:narrow-k2}
@@ -363,8 +375,8 @@ reaches the sharp width $L \le \sqrt{m}$ with the exact optimal constant $1/4$:
   \[
     |\Delta| \;\ge\; \frac{1}{4\, (m + L)\sqrt{m + L}} \;=\; \frac{1}{4}\, n^{-3/2}.
   \]
-  \item For every $m \ge 1$ (realized whenever $L \ge 2$), the instance $\{m, m + 2\}$ vs.\
-  $\{m + 1, m + 1\}$ satisfies
+  \item (Upper bound after~\cite[Lemma~1]{QianWangISORA06}) For every $m \ge 1$ (realized
+  whenever $L \ge 2$), the instance $\{m, m + 2\}$ vs.\ $\{m + 1, m + 1\}$ satisfies
   \[
     \frac{1}{4\, (m + 2)^{3/2}} \;\le\; 2\sqrt{m + 1} - \sqrt{m} - \sqrt{m + 2}
     \;\le\; \frac{1}{4\, m^{3/2}}.
@@ -737,12 +749,19 @@ giving $\Phi_4(s_4^*) \approx 8.6938 \times 10^{22}$ (certified in Section~\ref{
 \end{remark}
 
 %-------------------------------------------------------------------------------
-\section{Arbitrary $\F_2$-Rank Galois-Tower Formalization and $P$-Smooth Observation}
+\section{Lean 4 Formalization of Cheng's Multiplicative-Basis Theorem and Galois-Tower Refinements}
 \label{sec:galois}
 %-------------------------------------------------------------------------------
 
-To handle arbitrary $\F_2$-rank $d$ (i.e., $r = 2k - d$ independent multiplicative square
-relations) inside Lean~4 without field-theoretic imports, we model
+Qi Cheng~\cite[Theorem~1]{Cheng06} (see also Cheng and Li~\cite{ChengLi11}) proved that if
+the squarefree parts of $a_1, \dots, a_k, b_1, \dots, b_k \in [1, n]$ are generated
+multiplicatively by a set $B$ of size $d = |B|$, then any nonzero difference satisfies
+$|\Delta| \ge (2k\sqrt{n})^{-(2^d - 1)}$, so multiplicative structure lowers the
+separation exponent from $2^{2k-1}$ to $2^d$ (independent of $k$ for $P$-smooth inputs
+with $d = \pi(P)$).
+
+To formalize Cheng's theorem and its $2$-adic/hyperplane refinements inside Lean~4 without
+field-theoretic imports, we model
 $\Z[X_0, \dots, X_{d-1}] / (X_0^2 - q_0, \dots, X_{d-1}^2 - q_{d-1})$ directly as the
 free $\Z$-module $\mathrm{SqrtTower}(d) := (\{0, 1\}^d \to \Z)$ with XOR-convolution
 multiplication and sign-flip automorphisms $(\sigma_\eps a)(S) = \chi_\eps(S) a(S)$.
@@ -750,38 +769,40 @@ Any invariant element satisfies $a(S) = 0$ for $S \ne 0$, hence evaluates to
 $a(0) \in \Z$ (\texttt{tower\_invariant\_is\_int}), and any vanishing conjugate triggers
 strict $\F_2$-basis descent $r \to r - 1$.
 
-\begin{theorem}[Arbitrary $\F_2$-Rank Galois-Tower Bounds]
+\begin{theorem}[Formalization of Cheng's Multiplicative-Basis Bound~\cite{Cheng06} with Parity and Hyperplane Refinements]
 \label{thm:galois-tower}
 (Lean: \texttt{galois\_tower\_lower\_bound}, \texttt{galois\_tower\_even\_parity\_lower\_bound},
 \texttt{galois\_tower\_odd\_hyperplane\_lower\_bound}.)
 Let $d \ge 0$, $N \ge 1$, $n \ge 1$, and $c_i = m_i^2 \prod_{j : S_{i,j} = 1} q_j \in [1, n]$
 for $i \in \mathrm{Fin}\, N$ with $\Delta = \sum_{i=1}^N \eps_i \sqrt{c_i} \ne 0$.
 \begin{enumerate}
-  \item Unconditionally, $|\Delta| \ge (N \sqrt{n})^{-(2^d - 1)} = N^{-(2^d - 1)} n^{-(2^{d-1} - 1/2)}$
-  (with a $2^{2^{d-1}}$-fold boost under even sum $\sum c_i \equiv 0 \pmod 2$ for $d \ge 1, N \ge 2$).
-  \item If $d \ge 2$ and $\chi(S_i) = -1$ for all $i$ for some character $\chi$
-  (e.g., $r$ independent even-size square relations among $2k$ radicands, $d = 2k - r$),
-  the degree halves to $2^{d-1}$, giving
+  \item \textbf{(Cheng~\cite[Theorem~1]{Cheng06}, plus Even-Parity Boost)} Unconditionally,
+  $|\Delta| \ge (N \sqrt{n})^{-(2^d - 1)} = N^{-(2^d - 1)} n^{-(2^{d-1} - 1/2)}$,
+  with a $2^{2^{d-1}}$-fold boost under even sum $\sum c_i \equiv 0 \pmod 2$ for
+  $d \ge 1, N \ge 2$.
+  \item \textbf{(Odd-Hyperplane Degree Halving)} If $d \ge 2$ and $\chi(S_i) = -1$ for
+  all $i$ for some character $\chi$ (e.g., $r$ independent even-size square relations
+  among $2k$ radicands, $d = 2k - r$), the degree halves to $2^{d-1}$, giving
   $|\Delta| \ge N^{-(2^{d-1} - 1)} n^{-(2^{d-2} - 1/2)}$.
 \end{enumerate}
 \end{theorem}
 
-\begin{corollary}[Elementary $P$-Smooth Observation]
+\begin{corollary}[$P$-Smooth Specialization of Cheng's Theorem~\cite{Cheng06,ChengLi11}]
 \label{cor:psmooth}
 (Lean: \texttt{p\_smooth\_ssr\_lower\_bound}, \texttt{five\_smooth\_ssr\_lower\_bound}.)
 If all $2k$ integers $a_i, b_j \in [1, n]$ are $P$-smooth (supported on $d = \pi(P)$ primes),
-then $\Delta$ lies in a multiquadratic extension of degree at most $2^d$, so its integer
-norm immediately yields
+then Theorem~\ref{thm:galois-tower}(1) immediately yields
 \[
   |\Delta| \;\ge\; (2k \sqrt{n})^{-(2^d - 1)} \;=\; (2k)^{-(2^d - 1)}\, n^{-(2^{d-1} - 1/2)}
   \qquad \forall k \ge 1,\; \forall n \ge 1.
 \]
 \end{corollary}
 
-This elementary degree-$2^d$ observation is classical in spirit (a three-line consequence
-of norm integrality); its role here is both to provide a clean, self-contained formalization
-of arbitrary-rank towers in Lean~4 and to close the $n \le 6$ base cases of
-Theorem~\ref{thm:k3-5980}.
+Here the base bound $(2k\sqrt{n})^{-(2^d - 1)}$ is Theorem~1 of Cheng~\cite{Cheng06}
+(applied to $B = \{\text{primes} \le P\}$); our contribution in Section~\ref{sec:galois} is
+its self-contained zero-Galois-import formalization in Lean~4 together with the
+even-parity $2^{2^{d-1}}$ boost, odd-hyperplane degree halving, and its application to
+close the $n \le 6$ base cases of Theorem~\ref{thm:k3-5980}.
 
 %-------------------------------------------------------------------------------
 \section{Formal Verification in Lean 4.36.0 and Pure-Rust Certification}
@@ -841,7 +862,7 @@ MinPoly deg 4, 8, 8, 16, 32 & \texttt{pandroots} + \texttt{pandrealpcs} & 100\% 
 \end{table}
 
 %-------------------------------------------------------------------------------
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{BFMS00}
 C.~Burnikel, R.~Fleischer, K.~Mehlhorn, and S.~Schirra,
@@ -854,10 +875,37 @@ J.~Qian and C.~A.~Wang,
 \emph{How much precision is needed to compare two sums of square roots of integers?},
 Information Processing Letters \textbf{100} (2006), no.~5, 194--198.
 
+\bibitem{QianWangISORA06}
+J.~Qian and C.~A.~Wang,
+\emph{An optimal bound for sum of square roots of special type of integers},
+in Proc.\ 6th International Symposium on Operations Research and Its Applications
+(ISORA '06), Lecture Notes in Operations Research \textbf{6} (2006), 131--138.
+
+\bibitem{Cheng06}
+Q.~Cheng,
+\emph{On comparing sums of square roots of small integers},
+in Proc.\ 31st International Symposium on Mathematical Foundations of Computer Science
+(MFCS 2006), LNCS \textbf{4162}, Springer, 2006, pp.~250--255 (arXiv:cs/0603002).
+
+\bibitem{ChengMengSunChen10}
+Q.~Cheng, X.~Meng, C.~Sun, and J.~Chen,
+\emph{Bounding the sum of square roots via lattice reduction},
+Math.\ Comp.\ \textbf{79} (2010), no.~270, 1109--1122 (arXiv:0905.4487).
+
+\bibitem{ChengLi11}
+Q.~Cheng and Y.-H.~Li,
+\emph{On the minimum gap between sums of square roots of small integers},
+Theoret.\ Comput.\ Sci.\ \textbf{412} (2011), no.~39, 5458--5465.
+
 \bibitem{BorweinIngalls94}
 P.~Borwein and C.~Ingalls,
 \emph{The Prouhet--Tarry--Escott problem revisited},
 L'Enseignement Math\'ematique (2) \textbf{40} (1994), no.~1--2, 3--27.
+
+\bibitem{Steinerberger24}
+S.~Steinerberger,
+\emph{Sums of square roots that are close to an integer},
+arXiv:2401.10152, 2024.
 
 \bibitem{TOPP33}
 E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke (eds.),
