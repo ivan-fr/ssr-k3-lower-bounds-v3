@@ -1,0 +1,18 @@
+# Proprietary local discovery engines & private experiments (NEVER publish)
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*
+
+.DS_Store
+__pycache__/
+*.pyc
+lean/.lake/
+rust-certifier/target/
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

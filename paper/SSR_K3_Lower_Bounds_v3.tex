@@ -1,0 +1,813 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,graphicx}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Bipartite SOS, All-$k$ Spread-$L$, and Galois-Tower Bounds for SSR]{%
+Bipartite Sum-of-Squares Separation, All-$k$ Balanced-Parseval Spread Bounds,
+Arbitrary-Rank Galois-Tower Collapse, and Sharp $k = 3$ Floors for the
+Sum-of-Square-Roots Problem}
+
+\author{Ivan Besevic}
+\address{ESIEE-IT, France}
+\email{ivan.besevic@edu.esiee-it.fr}
+\date{December 3, 2026}
+\thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}.
+All 46 exported theorems across 10 modules are machine-checked in Lean~4.36.0 with zero
+\texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}, relying strictly on
+the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}
+(with the core interval certificate depending on no axioms at all). Independent polynomial
+root and multivariate critical-point certificates are verified in pure Rust via
+\texttt{pandroots 0.31.0}, \texttt{pandsysroots 0.34.0}, and \texttt{pandrealpcs 0.31.0}.}
+
+\subjclass[2020]{Primary 11J25, 11Y16; Secondary 68Q25, 68V20}
+\keywords{Sum-of-Square-Roots problem, separation bounds, bipartite sum-of-squares,
+balanced Parseval identity, arbitrary-rank Galois tower, $P$-smooth integers,
+$2$-adic norm divisibility, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $r(n, k)$ denote the minimum positive value of
+$\bigl|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\bigr|$
+over integers $1 \le a_i, b_j \le n$.
+Building on our earlier sharp $k = 3$ and all-$k$ Parseval lower bounds (v1--v2),
+we establish four major upgrades, all completely formalized in Lean~4.36.0
+(46 audited theorems across 10 modules) and accompanied by independent pure-Rust
+polynomial and multivariate Krawczyk certificates (\texttt{pandroots}, \texttt{pandsysroots},
+\texttt{pandrealpcs}) and 250-digit arithmetic checks:
+\begin{enumerate}
+  \item \textbf{Tightened Unconditional $k = 3$ Floors ($1/5980$ and $65\,536/5980$)
+  and Exact $k = 4$ Symmetric Slice.}
+  Combining the exact global maximum $\Phi_3(s^*) = 5979.85945797\ldots < 5979.9 < 5980$
+  with our new $3$-smooth ($n \in \{2, 3\}$) and $5$-smooth ($n \in \{4, 5, 6\}$)
+  Galois-tower bounds tightens both unconditional all-$n$ floors from denominator $5981$
+  to the exact integer ceiling $5980$: for every $n \ge 1$,
+  \[
+    r(n, 3) \;\ge\; \frac{1}{5980}\, n^{-31/2},
+    \qquad
+    |\Delta|_{\mathrm{even}} \;\ge\; \frac{65536}{5980}\, n^{-31/2}
+    \;=\; \frac{16384}{1495}\, n^{-31/2} \;>\; 10.959\, n^{-31/2},
+  \]
+  improving on the classical half-norm / BFMS bound $6^{-31} n^{-31/2}$ by factors of
+  $> 2.218 \times 10^{20}$ (general) and $> 1.453 \times 10^{25}$ (even parity).
+  We also certify the exact $k = 4$ symmetric slice $\Phi_4(s)$ on $(3/4, 1)$
+  (irreducible degree-8 critical polynomial $Q_4(s) = 0$, $\Phi_4(s_4^*) \approx 8.6938 \times 10^{22}$).
+
+  \item \textbf{Universal All-$k$ Bipartite Sum-of-Squares Separation ($2kn \to \frac{3}{2}kn$).}
+  Exploiting non-negativity $A_i^2, B_j^2 \ge 0 \implies |A_i^2 - B_j^2| \le \max(A_i^2, B_j^2)$
+  via a matrix $M \in [0, 1]^{N \times N}$ ($N = 2^{k-1}$) and the one-line
+  Sum-of-Squares identity
+  \[
+    p + p^2 - R_2 - S_2
+    \;=\; \frac{1}{N^2}\sum_{i,j=1}^N (M_{ij} - r_i - s_j + p)^2
+    \;+\; \frac{1}{N^2}\sum_{i,j=1}^N M_{ij}(1 - M_{ij}) \;\ge\; 0,
+  \]
+  we reduce the universal all-$k$ base from v2's $2k n$ to $\frac{3}{2} k n$
+  (and in even parity from $k n$ to $\frac{3}{4} k n$) for every $k \ge 2$ and $n \ge 1$:
+  \[
+    r(n, k) \;\ge\; \frac{1}{2e}\left(\frac{3}{2} k n\right)^{-(2^{2k-2} - 1/2)},
+    \qquad
+    |\Delta|_{\mathrm{even}} \;\ge\; \frac{1}{\sqrt{2}\,e}\left(\frac{3}{4} k n\right)^{-(2^{2k-2} - 1/2)}.
+  \]
+  This yields a further doubly-exponential gain $\sim (4/3)^{2^{2k-2}}$ over v2:
+  $26.20\times$ at $k = 3$, $2.60 \times 10^7\times$ at $k = 4$ ($> 3.50 \times 10^{64}\times$
+  over BFMS; $> 6.46 \times 10^{83}\times$ over BFMS in even parity), and
+  $2.53 \times 10^{31}\times$ at $k = 5$.
+
+  \item \textbf{Universal All-$k$ Spread-$L$ Theorem via Balanced Parseval Identities.}
+  Proving the exact Balanced Parseval identity
+  $\sum_{\eps \in \mathrm{Bal}_k} \bigl(\sum_{i=1}^{2k} \eps_i x_i\bigr)^2
+  = \frac{\binom{2k-1}{k-1}}{2(2k-1)} \sum_{i,j=1}^{2k} (x_i - x_j)^2$,
+  we extend Spread-$L$ separation from $k = 3$ to \emph{every} $k \ge 2$, $m \ge 1$,
+  $L \ge 1$ ($a_i, b_j \in [m, m+L]$, $n = m+L$), saving all
+  $N_{\mathrm{bal}}(k) = \frac{1}{2}\binom{2k}{k} - 1$ balanced factors unconditionally
+  (with a universal $2^{2^{2k-2}}$-fold even-parity boost):
+  \[
+    |\Delta| \;\ge\; \frac{(\sqrt{m+L} + \sqrt{m})^{N_{\mathrm{bal}}(k)}}%
+    {K_{\mathrm{bal}}(k)\, K_{\mathrm{unbal}}(k)\, n^{U(k)/2}\, L^{N_{\mathrm{bal}}(k)}}
+    \;\ge\; \frac{1}{K_{\mathrm{bal}}(k)\, K_{\mathrm{unbal}}(k)\, n^{(2^{2k-1} - \binom{2k}{k} + 1)/2}\, L^{N_{\mathrm{bal}}(k)}}.
+  \]
+  At $k = 2$ this yields $n^{-3/2} L^{-2}$ ($+1$ full power of $n$ over v2's Vandermonde
+  count); at $k = 3$ it recovers $n^{-13/2} L^{-9}$ with a constant $63.48\times$ sharper
+  unconditionally and $32\,504\times$ sharper as $m/L \to \infty$; at $k = 4$ it achieves
+  $n^{-59/2} L^{-34}$ ($+9$ full integer powers of $n$ over v2's $25$).
+
+  \item \textbf{Arbitrary $\F_2$-Rank Galois-Tower Collapse and $k$-Independent $P$-Smooth Separation.}
+  Working purely inside the explicit finite-rank $\Z$-algebra
+  $\mathrm{SqrtTower}(d) := (\{0,1\}^d \to \Z)$ (zero Galois-theory black boxes), we handle
+  arbitrary $\F_2$-rank $d$ (i.e., $r = 2k - d$ independent multiplicative square relations)
+  together with full $\F_2$-basis descent on degenerate instances. This lowers the
+  separation exponent to $-(2^{d-1} - \frac{1}{2})$ in general and $-(2^{d-2} - \frac{1}{2})$
+  on an odd hyperplane (at $k = 3$: $-31/2 \to -15/2 \to -7/2 \to -3/2$). As a striking
+  corollary, whenever all $2k$ integers are $P$-smooth (supported on $d = \pi(P)$ primes),
+  we prove
+  \[
+    |\Delta| \;\ge\; (2k \sqrt{n})^{-(2^d - 1)} \;=\; (2k)^{-(2^d - 1)}\, n^{-(2^{d-1} - 1/2)}
+  \]
+  for \emph{all} $k \ge 1$ and $n \ge 1$: the $n$-exponent is completely independent of $k$
+  (e.g., $n^{-3/2}$ for $3$-smooth and $n^{-7/2}$ for $5$-smooth integers, for every $k \ge 1$).
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+%-------------------------------------------------------------------------------
+\section{Introduction}
+%-------------------------------------------------------------------------------
+
+The \emph{Sum-of-Square-Roots} (SSR) problem asks to determine the sign of
+\[
+  \Delta \;=\; \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j},
+  \qquad a_i, b_j \in \{1, 2, \dots, n\},
+\]
+and is a canonical bottleneck in exact computational geometry (Problem~33 of The Open
+Problems Project~\cite{TOPP33}). Determining the sign of $\Delta$ via numerical evaluation
+requires knowing a rigorous positive lower bound on the separation function
+\[
+  r(n, k) \;=\; \min \left\{ \left|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\right| > 0
+  \;:\; 1 \le a_i, b_j \le n \right\}.
+\]
+The classical algebraic-norm / BFMS separation bound~\cite{BFMS00} evaluates the product of
+all $2^{2k-1}$ Galois half-norm conjugates (an integer of absolute value $\ge 1$ in the
+non-degenerate case) and bounds each of the $2^{2k-1} - 1$ other conjugates trivially by
+$2k \sqrt{n}$:
+\begin{equation}\label{eq:bfms}
+  r(n, k) \;\ge\; (2k \sqrt{n})^{-(2^{2k-1} - 1)}
+  \;=\; (2k)^{-(2^{2k-1} - 1)}\, n^{-(2^{2k-2} - 1/2)}.
+\end{equation}
+At $k = 2, 3, 4$,~\eqref{eq:bfms} gives $4^{-7} n^{-7/2}$,
+$6^{-31} n^{-31/2} \approx 7.54 \times 10^{-25} n^{-31/2}$, and
+$8^{-127} n^{-127/2} \approx 2.03 \times 10^{-115} n^{-127/2}$, respectively.
+
+In v1--v2 of this work~\cite{BesevicSSRK3v2}, we proved: (i) the exact global maximum
+$\Phi_3(s^*) \in (5979.83, 5980)$ of the 31-conjugate $k = 3$ product, yielding
+$r(n, 3) \ge \frac{1}{5981} n^{-31/2}$ and an even-parity $2^{16}$-boost to
+$\frac{65536}{5981} n^{-31/2}$; (ii) a universal all-$k$ Walsh--Parseval--AM--GM bound
+$r(n, k) \ge e^{-1/2} (2kn)^{-(2^{2k-2}-1/2)}$ with a universal even-parity
+$2^{2^{2k-2}}$-boost to $\sqrt{2/e}\,(kn)^{-(2^{2k-2}-1/2)}$; (iii) a Spread-$L$
+exponent-breaking bound for $k = 3$ ($n^{-13/2} L^{-9}$); and (iv) a single-relation
+($r = 1$) all-$k$ Galois exponent-halving theorem.
+
+\subsection{Summary of Version 3 Breakthroughs}
+
+Version~3 advances every one of the four pillars with genuinely new mathematical mechanisms,
+all formalized from scratch in Lean~4.36.0 (21 new theorems, 46 audited theorems total across
+10 modules):
+
+\begin{table}[ht]
+\centering
+\caption{Quantitative comparison of classical BFMS~\eqref{eq:bfms}, v2~\cite{BesevicSSRK3v2},
+and v3 (this paper). All bounds are unconditional for all $n \ge 1$ and machine-verified in
+Lean~4.36.0.}
+\label{tab:overview}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & BFMS~\eqref{eq:bfms} & v2~\cite{BesevicSSRK3v2} & v3 (this paper) \\
+\midrule
+$k = 3$ general & $6^{-31} n^{-31/2}$ & $\frac{1}{5981} n^{-31/2}$ & $\mathbf{\frac{1}{5980} n^{-31/2}}$ ($> 2.218 \times 10^{20}\times$ BFMS) \\
+$k = 3$ even parity & $6^{-31} n^{-31/2}$ & $\frac{65536}{5981} n^{-31/2}$ & $\mathbf{\frac{16384}{1495} n^{-31/2}}$ ($> 1.453 \times 10^{25}\times$ BFMS) \\
+All $k \ge 2$ general & $(2k)^{-(2^{2k-1}-1)} n^{-E_k}$ & $e^{-1/2}(2kn)^{-E_k}$ & $\mathbf{\frac{1}{2e}(\frac{3}{2}kn)^{-E_k}}$ ($2.60 \times 10^7\times$ v2 at $k=4$) \\
+All $k \ge 2$ even & $(2k)^{-(2^{2k-1}-1)} n^{-E_k}$ & $\sqrt{2/e}\,(kn)^{-E_k}$ & $\mathbf{\frac{1}{\sqrt{2}\,e}(\frac{3}{4}kn)^{-E_k}}$ ($10^{83.81}\times$ BFMS at $k=4$) \\
+Spread-$L$, $k = 2$ & $4^{-7} n^{-7/2}$ & $N_{\mathrm{small}} = 1$ (count) & $\mathbf{\Omega(n^{-3/2} L^{-2})}$ ($+1$ power of $n$ saved) \\
+Spread-$L$, $k = 3$ & $6^{-31} n^{-31/2}$ & $\frac{1}{3^{12} 6^{10}} n^{-13/2} L^{-9}$ & $\mathbf{63.48\times}$--$\mathbf{32\,504\times}$ sharper const + even $2^{16}\times$ \\
+Spread-$L$, $k = 4$ & $8^{-127} n^{-127/2}$ & $N_{\mathrm{small}} = 25$ (count) & $\mathbf{\Omega(n^{-59/2} L^{-34})}$ ($+9$ powers of $n$ saved) \\
+Mult.\ relations & $r = 0$ only & $r = 1$ only & \textbf{Arbitrary $\F_2$-rank $d = 2k - r$} ($-E_d$) \\
+$P$-smooth, all $k$ & $n^{-(2^{2k-2}-1/2)}$ & --- & $\mathbf{(2k)^{-(2^d-1)} n^{-(2^{d-1}-1/2)}}$ ($d = \pi(P)$, indep.\ of $k$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+Here $E_k := 2^{2k-2} - \frac{1}{2}$ denotes the generic half-norm exponent.
+
+\subsection{Transparent Scope and Open Gap}
+
+Theorems~1 and~2 retain the generic half-norm exponent $-(2^{2k-2} - \frac{1}{2})$
+($-31/2$ at $k = 3$, $-127/2$ at $k = 4$); their gains over~\eqref{eq:bfms} are sharp
+multiplicative constants (asymptotically exact for the norm method at $k = 3$, and
+doubly-exponential improvements in $k$ for all $k \ge 2$). On the upper-bound side,
+Qian and Wang~\cite{QianWang06} proved $r(n, k) = O(n^{-2k + 3/2})$, which was recently
+improved by a full factor of $n$ to $r(n, k) = O(n^{-2k + 1/2})$ (explicitly formalized
+through $k = 5$ and constructed through $k = 6$ in~\cite{BesevicUpperV3}, while Marc
+Glisse's tables~\cite{TOPP33} record optimal $k = 2$ instances up to $n = 312\,563$).
+Bridging the exponential gap between the generic lower exponent $-(2^{2k-2} - \frac{1}{2})$
+and the linear constructive upper exponent $-2k + \frac{1}{2}$ remains the central open
+problem of SSR. Theorems~3 and~4 break the generic lower exponent unconditionally in
+structured regimes (bounded-spread windows, arbitrary multiplicative square relations, and
+$P$-smooth integers).
+
+%-------------------------------------------------------------------------------
+\section{Tightened $k = 3$ Floors ($1/5980$ and $65\,536/5980$) and the $k = 4$ Slice}
+\label{sec:k3}
+%-------------------------------------------------------------------------------
+
+Recall from~\cite{BesevicSSRK3v2} that for $1 \le a_i, b_j \le n$ with
+$\Delta = \sum_{i=1}^3 \sqrt{a_i} - \sum_{j=1}^3 \sqrt{b_j} \ne 0$, the degree-16
+half-norm $M_3 = \prod_{i,j=0}^3 (A_i^2 - B_j^2)$ is an integer (\texttt{M3\_is\_int}),
+satisfies $2^{16} \mid M_3$ whenever $a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$
+(\texttt{M3\_even\_parity\_div\_65536}), and on the normalized equal-sum cube
+$\mathcal{C}_3 = \{u, v \in [0, 1]^3 : \sum u_i = \sum v_j\}$ the remaining 31-conjugate
+factor product $\Phi_3(u, v)$ achieves its unique global maximum on the 1D boundary ray
+$u = (s, s, s)$, $v = (3s - 2, 1, 1)$, $s \in (2/3, 1)$:
+\begin{equation}\label{eq:phi3-1d}
+  \Phi_{3,\mathrm{1D}}(s)
+  \;=\; 3 \cdot 2^{38}\, s^7 (3s - 2)(3s - 1)^2 (2s - 1)^6 (2 - s)^3 (1 - s)^9.
+\end{equation}
+Its derivative vanishes on $(2/3, 1)$ at the unique root $s^* \in (0.7809236, 0.7809237)$ of
+the critical quintic
+\begin{equation}\label{eq:q3}
+  Q_3(s) \;=\; 504 s^5 - 1920 s^4 + 2491 s^3 - 1409 s^2 + 344 s - 28 \;=\; 0,
+\end{equation}
+yielding $\Phi_3(s^*) = 5979.859457976716\ldots < 5979.9 < 5980$.
+
+In v2, the unconditional all-$n$ denominator was $5981$ because small values $n \le 6$ were
+covered by the weaker perturbation tail $2.2 \times 10^7 / n^{16}$. In v3, our new
+$P$-smooth Galois-tower bound (Theorem~\ref{thm:psmooth} below) closes the small-$n$ gap
+with enormous room to spare:
+\begin{itemize}
+  \item For $n \in \{2, 3\}$, every integer in $\{1, \dots, n\}$ is $3$-smooth ($d = 2$
+  primes $\{2, 3\}$), giving $|\Delta| \ge (6 \sqrt{n})^{-3} \ge \frac{65536}{5980}\, n^{-31/2}$.
+  \item For $n \in \{4, 5, 6\}$, every integer in $\{1, \dots, n\}$ is $5$-smooth ($d = 3$
+  primes $\{2, 3, 5\}$), giving $|\Delta| \ge (6 \sqrt{n})^{-7} \ge \frac{65536}{5980}\, n^{-31/2}$.
+  \item For all $n \ge 7$, the perturbation error satisfies
+  $\Phi_3(s^*) + 2.2 \times 10^7 \cdot 7^{-16} < 5979.9 + 6.62 \times 10^{-7} < 5980$.
+\end{itemize}
+
+\begin{theorem}[Tightened Unconditional $k = 3$ Floors]
+\label{thm:k3-5980}
+(Lean: \texttt{k3\_lower\_bound\_all\_n\_5980}, \texttt{k3\_lower\_bound\_even\_parity\_5980}.)
+For every integer $n \ge 1$ and all $1 \le a_1, a_2, a_3, b_1, b_2, b_3 \le n$ with
+$\Delta = \sqrt{a_1} + \sqrt{a_2} + \sqrt{a_3} - \sqrt{b_1} - \sqrt{b_2} - \sqrt{b_3} \ne 0$:
+\begin{enumerate}
+  \item Unconditionally,
+  \[
+    |\Delta| \;\ge\; \frac{1}{5980\, n^{15} \sqrt{n}} \;=\; \frac{1}{5980}\, n^{-31/2}
+    \qquad (> 2.218 \times 10^{20}\times\;\text{BFMS}).
+  \]
+  \item Whenever $a_1 + a_2 + a_3 \equiv b_1 + b_2 + b_3 \pmod{2}$,
+  \[
+    |\Delta| \;\ge\; \frac{65536}{5980\, n^{15} \sqrt{n}}
+    \;=\; \frac{16384}{1495}\, n^{-31/2} \;>\; 10.959\, n^{-31/2}
+    \qquad (> 1.453 \times 10^{25}\times\;\text{BFMS}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Exact $k = 4$ Symmetric Slice $\Phi_4(s)$]
+Extending the $k = 3$ extremal ray to $k = 4$ by setting $u = (s, s, s, s)$ and
+$v = (4s - 3, 1, 1, 1)$ on $(3/4, 1)$ yields the exact 127-conjugate product
+\[
+  \Phi_4(s) \;=\; 2^{159} \cdot 3^9\, s^{15}(3 - s)^4(2 - s)^{12}(1 - s)^{34}
+  (3 - 2s)^6(2s - 1)^{21}(3s - 2)^{12}(3s - 1)^{12}(4s - 3)(4s - 1)^3.
+\]
+Its logarithmic derivative vanishes on $(3/4, 1)$ at the unique root
+$s_4^* = 0.8183948680330560\ldots$ of the irreducible degree-8 integer polynomial
+\[
+  Q_4(s) \;=\; 13824 s^8 - 118080 s^7 + 396096 s^6 - 676958 s^5 + 638365 s^4
+  - 335656 s^3 + 94073 s^2 - 12408 s + 540 \;=\; 0,
+\]
+where $\Phi_4(s_4^*) \approx 8.69378863 \times 10^{22}$ (certified in Section~\ref{sec:cert}).
+Comparing with Theorem~\ref{thm:bipartite-sos} ($2e \cdot 6^{63.5} \approx 1.406 \times 10^{50}$),
+v2 Parseval ($\sqrt{e} \cdot 8^{63.5} \approx 3.659 \times 10^{57}$), and BFMS
+($8^{127} \approx 4.925 \times 10^{114}$) reveals that even further constant gains exist at
+$k = 4$, while our universal Bipartite SOS bound already captures over half the logarithmic
+gap between BFMS and $\Phi_4(s_4^*)$ for \emph{all} $k \ge 2$ simultaneously.
+\end{remark}
+
+%-------------------------------------------------------------------------------
+\section{Universal All-$k$ Bipartite Sum-of-Squares Separation Bound}
+\label{sec:bipartite}
+%-------------------------------------------------------------------------------
+
+In v2~\cite{BesevicSSRK3v2}, the all-$k$ Parseval--AM--GM bound paired the $2^{2k-1}$
+conjugates into $N^2$ products $(A_i - B_j)(A_i + B_j) = A_i^2 - B_j^2$ ($N = 2^{k-1}$)
+and used the triangle inequality $|A_i^2 - B_j^2| \le A_i^2 + B_j^2$. That discards the
+crucial fact that $A_i^2 \ge 0$ and $B_j^2 \ge 0$, which actually implies
+\begin{equation}\label{eq:max-bound}
+  |A_i^2 - B_j^2| \;\le\; \max(A_i^2, B_j^2)
+  \;=\; \begin{cases} A_i^2 & \text{if } A_i^2 \ge B_j^2,\\ B_j^2 & \text{if } B_j^2 > A_i^2.\end{cases}
+\end{equation}
+Replacing $A_i^2 + B_j^2$ by $\max(A_i^2, B_j^2)$ reduces the base of the universal bound
+from $2k n$ to $\frac{3}{2} k n$ for \emph{every} $k \ge 2$, via a strikingly elementary
+Sum-of-Squares matrix identity.
+
+\begin{lemma}[Bipartite Matrix SOS Inequality; Lean: \texttt{bipartite\_sos\_matrix\_ineq}]
+\label{lem:matrix-sos}
+Let $N \ge 1$ and $M \in [0, 1]^{N \times N}$. Define the row means
+$r_i = \frac{1}{N}\sum_{j=1}^N M_{ij}$, column means $s_j = \frac{1}{N}\sum_{i=1}^N M_{ij}$,
+grand mean $p = \frac{1}{N}\sum_{i=1}^N r_i = \frac{1}{N}\sum_{j=1}^N s_j$, and second moments
+$R_2 = \frac{1}{N}\sum_{i=1}^N r_i^2$ and $S_2 = \frac{1}{N}\sum_{j=1}^N s_j^2$. Then
+\begin{equation}\label{eq:sos-id}
+  p + p^2 - R_2 - S_2
+  \;=\; \frac{1}{N^2}\sum_{i=1}^N \sum_{j=1}^N (M_{ij} - r_i - s_j + p)^2
+  \;+\; \frac{1}{N^2}\sum_{i=1}^N \sum_{j=1}^N M_{ij}(1 - M_{ij}) \;\ge\; 0.
+\end{equation}
+Consequently, $R_2 + S_2 \le p + p^2$, and by replacing $M$ with $1 - M$ (which sends
+$p \mapsto 1 - p$, $r_i \mapsto 1 - r_i$, $s_j \mapsto 1 - s_j$),
+\begin{equation}\label{eq:sos-dual}
+  \frac{1}{N}\sum_{i=1}^N (1 - r_i)^2 + \frac{1}{N}\sum_{j=1}^N (1 - s_j)^2
+  \;\le\; (1 - p) + (1 - p)^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Expanding the first sum on the right-hand side of~\eqref{eq:sos-id} and using
+$\sum_j M_{ij} = N r_i$, $\sum_i M_{ij} = N s_j$, and $\sum_i r_i = \sum_j s_j = N p$,
+all cross-terms simplify to
+\[
+  \frac{1}{N^2}\sum_{i,j} (M_{ij} - r_i - s_j + p)^2
+  \;=\; \frac{1}{N^2}\sum_{i,j} M_{ij}^2 - R_2 - S_2 + p^2.
+\]
+Adding $\frac{1}{N^2}\sum_{i,j} M_{ij}(1 - M_{ij}) = p - \frac{1}{N^2}\sum_{i,j} M_{ij}^2$
+gives~\eqref{eq:sos-id} identically. Since $M_{ij} \in [0, 1]$, both sums are non-negative.
+\end{proof}
+
+\begin{lemma}[Three-Halves Entropy and Excess Bounds]
+\label{lem:entropy}
+(Lean: \texttt{bipartite\_entropy\_three\_halves}, \texttt{bipartite\_alpha\_exp\_bound}.)
+\begin{enumerate}
+  \item For every $t \in (0, 1)$,
+  \begin{equation}\label{eq:entropy-32}
+    \frac{1 - t(1 - t)}{t^t (1 - t)^{1 - t}} \;\le\; \frac{3}{2}.
+  \end{equation}
+  \item For every integer $N \ge 2$ and $\alpha = 1 - \frac{1}{2N^2}$,
+  \begin{equation}\label{eq:alpha-excess}
+    \left(\frac{\alpha^2 - 2\alpha + 4}{3\alpha^2}\right)^{N^2 \alpha} \;\le\; e.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), define $g(t) = \log(1 - t(1 - t)) - t \log t - (1 - t)\log(1 - t)$ on $(0, 1)$.
+Differentiating yields
+\[
+  g'(t) \;=\; \frac{2t - 1}{1 - t + t^2} - \log\!\left(\frac{t}{1 - t}\right),
+  \qquad
+  g''(t) \;=\; \frac{2(1 - t + t^2) - (2t - 1)^2}{(1 - t + t^2)^2} - \frac{1}{t(1 - t)} \;<\; 0,
+\]
+since $(2t - 1)^2 \ge 0$ and $1 - t + t^2 \ge 3/4$ while $t(1 - t) \le 1/4$ imply
+$2/(1 - t + t^2) \le 8/3 < 4 \le 1/(t(1 - t))$. Thus $g'$ is strictly decreasing on $(0, 1)$
+with $g'(1/2) = 0$, so $g$ achieves its unique global maximum at $t = 1/2$, where
+$g(1/2) = \log(3/4) + \log 2 = \log(3/2)$. Exponentiating gives~\eqref{eq:entropy-32}.
+
+For~(2), set $x = \frac{1 - \alpha}{\alpha} > 0$, so $\frac{1}{\alpha} = 1 + x$ and
+$N^2 \alpha = \frac{1}{2x}$. Direct algebraic expansion gives
+\[
+  \frac{\alpha^2 - 2\alpha + 4}{3\alpha^2}
+  \;=\; \frac{1}{3} - \frac{2}{3}(1 + x) + \frac{4}{3}(1 + x)^2
+  \;=\; 1 + 2x + \frac{4}{3} x^2
+  \;\le\; 1 + 2x + \frac{(2x)^2}{2} \;\le\; e^{2x},
+\]
+and raising both sides to the positive power $N^2 \alpha = \frac{1}{2x}$
+gives~\eqref{eq:alpha-excess}.
+\end{proof}
+
+\begin{proposition}[Core Bipartite Max-Product Bound; Lean: \texttt{bipartite\_max\_prod\_bound}]
+\label{prop:bipartite-prod}
+Let $N \ge 2$, $X_1, \dots, X_N \ge 0$, $Y_1, \dots, Y_N \ge 0$ satisfy
+$\sum_{i=1}^N X_i \le T$ and $\sum_{j=1}^N Y_j \le T$ for $T > 0$, and fix $(i_0, j_0)$.
+Then
+\begin{equation}\label{eq:bipartite-prod}
+  \max(X_{i_0}, Y_{j_0})^{1/2}
+  \prod_{(i, j) \ne (i_0, j_0)} \max(X_i, Y_j)
+  \;\le\; e \left(\frac{3}{2} \cdot \frac{T}{N}\right)^{N^2 - 1/2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Assign weights $W_{ij} = \frac{1}{2}$ at $(i_0, j_0)$ and $W_{ij} = 1$ elsewhere, so
+$\sum_{i,j} W_{ij} = N^2 - \frac{1}{2} = N^2 \alpha$ with $\alpha = 1 - \frac{1}{2N^2}$.
+Split $W_{ij} = M_{ij} + C_{ij}$ where $M_{ij} = W_{ij}\mathbf{1}_{X_i \ge Y_j} \in [0, 1]$
+and $C_{ij} = W_{ij} - M_{ij} \in [0, 1]$, with grand means $p = \frac{1}{N^2}\sum M_{ij}$
+and $q = \frac{1}{N^2}\sum C_{ij}$ ($p + q = \alpha$). Let $w_i = \sum_j M_{ij} = N r_i$
+and $z_j = \sum_i C_{ij} = N s_j^C$, so the left-hand side of~\eqref{eq:bipartite-prod}
+equals $\prod_i X_i^{w_i} \prod_j Y_j^{z_j}$. For any non-negative weights $w_i$ summing to
+$W > 0$, applying weighted AM--GM twice gives the elementary $\ell^2$-weight bound
+(\texttt{weighted\_rpow\_prod\_le\_l2\_sum}):
+\[
+  \prod_{i=1}^N X_i^{w_i}
+  \;=\; \left(\prod_i w_i^{w_i}\right)\!\left(\prod_i \left(\frac{X_i}{w_i}\right)^{w_i}\right)
+  \;\le\; \left(\frac{\sum w_i^2}{W}\right)^W \left(\frac{\sum X_i}{W}\right)^W
+  \;\le\; \left(\frac{T \sum w_i^2}{W^2}\right)^W.
+\]
+Applying this to $X$ (weight $W = N^2 p$, $\sum w_i^2 = N^3 R_2$) and $Y$ (weight
+$Z = N^2 q$, $\sum z_j^2 = N^3 S_2^C$) and setting $t = p/\alpha \in (0, 1)$
+(the boundary cases $p = 0$ or $q = 0$ follow directly via \texttt{bipartite\_alpha\_endpoint\_bound}),
+weighted AM--GM on the two factors yields
+\[
+  \left(\prod_i X_i^{w_i} \prod_j Y_j^{z_j}\right)^{\frac{1}{N^2 \alpha}}
+  \;\le\; \frac{T}{N} \left(\frac{R_2}{p^2}\right)^t \left(\frac{S_2^C}{q^2}\right)^{1 - t}
+  \;\le\; \frac{T}{N} \cdot \frac{R_2 + S_2^C}{\alpha^2\, t^t (1 - t)^{1 - t}}.
+\]
+By Lemma~\ref{lem:matrix-sos} applied to $M$ and $C$ (combined with the complementary
+row/column sums $r_i + r_i^C = \frac{1}{N}\sum_j W_{ij}$ and
+$s_j + s_j^C = \frac{1}{N}\sum_i W_{ij}$), the numerator satisfies
+\[
+  \frac{R_2 + S_2^C}{\alpha^2}
+  \;\le\; \frac{\alpha^2 - 2\alpha + 4}{3\alpha^2}\bigl(1 - t(1 - t)\bigr).
+\]
+Applying Lemma~\ref{lem:entropy}(1) and raising to the power $N^2 \alpha = N^2 - \frac{1}{2}$
+via Lemma~\ref{lem:entropy}(2) yields~\eqref{eq:bipartite-prod}.
+\end{proof}
+
+Applying Proposition~\ref{prop:bipartite-prod} to $X_i = A_i^2$, $Y_j = B_j^2$ ($N = 2^{k-1}$,
+$T = N k n$ by Parseval, and $|A_0 + B_0| \le 2 \max(X_0, Y_0)^{1/2}$), together with
+\texttt{all\_m\_half\_norm\_is\_int}, \texttt{all\_m\_even\_parity\_half\_norm\_div}
+($2^{2^{2k-2}} \mid N_{\mathrm{half}}$), and strong-induction Hamming halving on degenerate
+instances gives our second main theorem:
+
+\begin{theorem}[Universal All-$k$ Bipartite SOS Separation Bounds]
+\label{thm:bipartite-sos}
+(Lean: \texttt{all\_k\_bipartite\_sos\_lower\_bound}, \texttt{all\_k\_bipartite\_sos\_even\_parity\_lower\_bound}.)
+For every $k \ge 2$, every $n \ge 1$, and all $1 \le a_i, b_j \le n$ with
+$\Delta = \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \ne 0$:
+\begin{enumerate}
+  \item \textbf{(Theorem 2A --- General)}
+  \[
+    |\Delta| \;\ge\; \frac{1}{2e}\left(\frac{3}{2}\, k n\right)^{-(2^{2k-2} - 1/2)}.
+  \]
+  \item \textbf{(Theorem 2B --- Even Parity)} Whenever
+  $\sum_{i=1}^k a_i \equiv \sum_{j=1}^k b_j \pmod{2}$,
+  \[
+    |\Delta| \;\ge\; \frac{1}{\sqrt{2}\, e}\left(\frac{3}{4}\, k n\right)^{-(2^{2k-2} - 1/2)}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Doubly-exponential gains of Theorem~\ref{thm:bipartite-sos} (Bipartite SOS) over
+v2 Parseval~\cite{BesevicSSRK3v2} and classical BFMS~\eqref{eq:bfms} for $k = 2, \dots, 6$.}
+\label{tab:bipartite}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & $E_k = 2^{2k-2} - \frac{1}{2}$ & v3 / v2 & $\log_{10}(\text{v3}/\text{v2})$ & $\log_{10}(\text{v3}/\text{BFMS})$ & $\log_{10}(\text{v3}_{\mathrm{even}}/\text{BFMS})$ \\
+\midrule
+2 & $7/2$   & $0.830\times$ & $-0.0809$ & $1.81$    & $3.01$ \\
+3 & $31/2$  & $\mathbf{26.20\times}$ & $1.4184$  & $13.26$   & $18.08$ \\
+4 & $127/2$ & $\mathbf{2.603 \times 10^7\times}$ & $7.4154$  & $\mathbf{64.54}$   & $\mathbf{83.81}$ \\
+5 & $511/2$ & $\mathbf{2.533 \times 10^{31}\times}$ & $31.4037$ & $\mathbf{286.69}$  & $\mathbf{363.75}$ \\
+6 & $2047/2$ & $\mathbf{2.273 \times 10^{127}\times}$ & $127.3566$ & $\mathbf{1231.68}$ & $\mathbf{1539.94}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------------------------
+\section{Universal All-$k$ Spread-$L$ Theorem via Balanced Parseval Identities}
+\label{sec:spread}
+%-------------------------------------------------------------------------------
+
+Suppose all $2k$ integers $a_1, \dots, a_k, b_1, \dots, b_k$ lie in a window
+$[m, m + L]$ with $m \ge 1$, $L \ge 1$, and $n = m + L$. In v2~\cite{BesevicSSRK3v2},
+Spread-$L$ separation was proved only for $k = 3$ (via pairwise $A_i^2 - B_j^2$), and the
+general-$k$ Vandermonde count lost $\frac{1}{4}\binom{k}{k/2}^2$ collapsed factors whenever
+$k$ was even because pairing $A_i^2 - B_j^2$ forced $(A_i, B_j)$ to share the same sign
+balance on both halves.
+
+In v3, we dispense with $(A_i^2 - B_j^2)$ pairing altogether and bound the
+$C = \binom{2k-1}{k-1} = \frac{1}{2}\binom{2k}{k}$ \emph{balanced} conjugates (those with
+$\eps_1 = +1$ and exactly $k$ signs $+1$ and $k$ signs $-1$) directly via an exact
+second-moment identity:
+
+\begin{theorem}[Balanced Parseval Identity; Lean: \texttt{balanced\_parseval\_identity}]
+\label{thm:bal-parseval}
+Let $k \ge 1$, $C = \binom{2k - 1}{k - 1} = \frac{1}{2}\binom{2k}{k}$, and let
+$\mathrm{Bal}_k \subset \{+1, -1\}^{2k}$ be the set of $C$ sign vectors with $\eps_1 = +1$
+and $\sum_{i=1}^{2k} \eps_i = 0$. For every $x = (x_1, \dots, x_{2k}) \in \R^{2k}$,
+\begin{equation}\label{eq:bal-parseval}
+  \sum_{\eps \in \mathrm{Bal}_k} \left(\sum_{i=1}^{2k} \eps_i x_i\right)^2
+  \;=\; \frac{C}{2(2k - 1)} \sum_{i=1}^{2k} \sum_{j=1}^{2k} (x_i - x_j)^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Expanding the left-hand side gives $\sum_{i,j} x_i x_j \sum_{\eps \in \mathrm{Bal}_k} \eps_i \eps_j$.
+For $i = j$, $\eps_i^2 = 1$, so the diagonal coefficient is $C$.
+For $i \ne j$, since every $\eps \in \mathrm{Bal}_k$ has $k$ entries $+1$ and $k$ entries $-1$,
+summing over all $j \ne i$ gives $\sum_{j \ne i} \eps_i \eps_j = \eps_i(-\eps_i) = -1$.
+By $S_{2k}$-symmetry of the unordered pairs $\{i, j\}$ (the set $\mathrm{Bal}_k \cup (-\mathrm{Bal}_k)$
+is $S_{2k}$-invariant and $\eps_i \eps_j$ is even in $\eps$), every off-diagonal pair has
+identical sum $\sum_{\eps \in \mathrm{Bal}_k} \eps_i \eps_j = -\frac{C}{2k - 1}$.
+Hence the left-hand side equals
+\[
+  C \sum_{i=1}^{2k} x_i^2 - \frac{C}{2k - 1}\sum_{i \ne j} x_i x_j
+  \;=\; \frac{C}{2(2k - 1)}\sum_{i,j=1}^{2k} (x_i - x_j)^2. \qedhere
+\]
+\end{proof}
+
+Applying~\eqref{eq:bal-parseval} to $x_i = \sqrt{c_i}$ with $c_i \in [m, m + L]$, since
+$t \mapsto \sqrt{t}$ is increasing on $[m, m + L]$, every pair satisfies
+\[
+  |\sqrt{c_i} - \sqrt{c_j}| \;\le\; \sqrt{m + L} - \sqrt{m}
+  \;=\; \frac{L}{\sqrt{m + L} + \sqrt{m}} \;=:\; D
+\]
+(formalized as \texttt{pairwise\_sq\_diff\_le}). By Popoviciu's variance inequality for
+$2k$ points in an interval of length $D$, we have
+$\sum_{i,j=1}^{2k} (x_i - x_j)^2 \le 2 k^2 D^2$.
+Substituting this into~\eqref{eq:bal-parseval} and applying AM--GM to the $N_{\mathrm{bal}} = C - 1$
+non-target balanced conjugates yields
+\[
+  \prod_{\eps \in \mathrm{Bal}_k \setminus \{\eps_0\}} |\eps \cdot \sqrt{c}|
+  \;\le\; K_{\mathrm{bal}}(k)\, \left(\frac{L}{\sqrt{m + L} + \sqrt{m}}\right)^{N_{\mathrm{bal}}},
+  \qquad
+  K_{\mathrm{bal}}(k) := \left(\frac{C}{C - 1} \cdot \frac{k^2}{2k - 1}\right)^{(C - 1)/2}.
+\]
+For the remaining $U = 2^{2k-1} - C$ unbalanced conjugates, the full Walsh--Parseval identity
+$\sum_{\eps} (\eps \cdot \sqrt{c})^2 = 2^{2k-1} \sum_{i=1}^{2k} c_i \le 2^{2k-1} \cdot 2k n$
+and AM--GM over those $U$ factors yield
+\[
+  \prod_{\eps \notin \mathrm{Bal}_k} |\eps \cdot \sqrt{c}|
+  \;\le\; K_{\mathrm{unbal}}(k)\, n^{U/2},
+  \qquad
+  K_{\mathrm{unbal}}(k) := \left(\frac{2^{2k-1}}{U} \cdot 2k\right)^{U/2}.
+\]
+Combining with half-norm integrality, even-parity $2^{2^{2k-2}}$-divisibility, and strong
+Hamming-halving degeneracy elimination gives:
+
+\begin{theorem}[Universal All-$k$ Spread-$L$ Separation]
+\label{thm:spread-allk}
+(Lean: \texttt{all\_k\_spread\_lower\_bound}, \texttt{all\_k\_spread\_lower\_bound\_nl},
+\texttt{all\_k\_spread\_even\_parity\_lower\_bound}.)
+Let $k \ge 2$, $m \ge 1$, $L \ge 1$, $n = m + L$, $C = \binom{2k-1}{k-1} = \frac{1}{2}\binom{2k}{k}$,
+$N_{\mathrm{bal}} = C - 1$, $U = 2^{2k-1} - C$, and $E_n = U - N_{\mathrm{bal}} = 2^{2k-1} - \binom{2k}{k} + 1$.
+For all $a_i, b_j \in [m, m + L]$ with $\Delta = \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \ne 0$:
+\begin{enumerate}
+  \item \textbf{(Theorem 3A --- Sharp $(m, L)$ Form)}
+  \[
+    |\Delta| \;\ge\; \frac{(\sqrt{m + L} + \sqrt{m})^{N_{\mathrm{bal}}}}%
+    {K_{\mathrm{bal}}(k)\, K_{\mathrm{unbal}}(k)\, n^{U/2}\, L^{N_{\mathrm{bal}}}}.
+  \]
+  \item \textbf{(Corollary 3A-NL --- Pure $(n, L)$ Form)} Since $\sqrt{m + L} + \sqrt{m} \ge \sqrt{n}$,
+  \[
+    |\Delta| \;\ge\; \frac{1}{K_{\mathrm{bal}}(k)\, K_{\mathrm{unbal}}(k)\, n^{E_n / 2}\, L^{N_{\mathrm{bal}}}}.
+  \]
+  \item \textbf{(Theorem 3B --- Even-Parity $2^{2^{2k-2}}$-Boost)} Whenever
+  $\sum_{i=1}^k a_i \equiv \sum_{j=1}^k b_j \pmod{2}$, the numerator of~(1) is multiplied
+  by $2^{2^{2k-2}}$ ($16\times$ at $k = 2$, $65\,536\times$ at $k = 3$, $2^{64}\times$ at $k = 4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Universal All-$k$ Spread-$L$ exponents and constants from Theorem~\ref{thm:spread-allk}
+versus v2~\cite{BesevicSSRK3v2}.}
+\label{tab:spread}
+\small
+\begin{tabular}{@{}rrrrrll@{}}
+\toprule
+$k$ & $C$ & $N_{\mathrm{bal}}$ & $U$ & Bound $n^{-E_n/2} L^{-N_{\mathrm{bal}}}$ & $\log_{10}(K_{\mathrm{bal}} K_{\mathrm{unbal}})$ & Gain over v2 \\
+\midrule
+2 & 3   & 2   & 5   & $n^{-3/2} L^{-2}$   & $2.3165$   & \textbf{$+1$ power of $n$} ($N_{\mathrm{bal}}=2$ vs $1$) \\
+3 & 10  & 9   & 22  & $n^{-13/2} L^{-9}$  & $11.7043$  & \textbf{$63.48\times$} uncond.\ / \textbf{$32\,504\times$} ($m \gg L$) \\
+4 & 35  & 34  & 93  & $n^{-59/2} L^{-34}$ & $54.7619$  & \textbf{$+9$ powers of $n$} ($N_{\mathrm{bal}}=34$ vs $25$) \\
+5 & 126 & 125 & 386 & $n^{-261/2} L^{-125}$ & $244.6251$ & Full theorem formalized (v2 had count only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------------------------
+\section{Arbitrary $\F_2$-Rank Galois-Tower Collapse and $P$-Smooth Separation}
+\label{sec:galois}
+%-------------------------------------------------------------------------------
+
+In v2, Theorem~4 handled a single multiplicative square relation ($r = 1$, halving the
+degree once from $2^{2k-1}$ to $2^{2k-2}$). In v3, we generalize to \emph{arbitrary}
+$\F_2$-rank $d$ (corresponding to $r = 2k - d$ independent multiplicative square relations)
+without importing any field-theoretic or Galois-theory machinery into Lean.
+
+\subsection{The Explicit Finite-Rank Algebra $\mathrm{SqrtTower}(d)$}
+
+Fix $d \ge 0$ and integers $q_0, \dots, q_{d-1} \in \N$. Define the free $\Z$-module
+\[
+  \mathrm{SqrtTower}(d) \;:=\; \bigl(\{0, 1\}^d \to \Z\bigr),
+\]
+equipped with the exact XOR-convolution product modeling
+$\Z[X_0, \dots, X_{d-1}] / (X_0^2 - q_0, \dots, X_{d-1}^2 - q_{d-1})$:
+\[
+  (a \star_q b)(M) \;=\; \sum_{S \in \{0, 1\}^d} a(S)\, b(S \oplus M)
+  \prod_{j \,:\, S_j = 1 \wedge (S \oplus M)_j = 1} q_j,
+\]
+evaluation $\mathrm{eval}_q(a) = \sum_{S} a(S) \prod_{j : S_j = 1} \sqrt{q_j}$, and sign-flip
+automorphisms $(\sigma_\eps a)(S) = \chi_\eps(S) a(S)$ for $\eps \in \{+1, -1\}^d$, where
+$\chi_\eps(S) = \prod_{j : S_j = 1} \eps_j$.
+
+\begin{lemma}[Invariant Integrality; Lean: \texttt{tower\_invariant\_is\_int}]
+\label{lem:tower-int}
+If $a \in \mathrm{SqrtTower}(d)$ satisfies $\sigma_\eps a = a$ for all $\eps \in \{+1, -1\}^d$,
+then $a(S) = 0$ for every $S \ne 0$, so $\mathrm{eval}_q(a) = a(0) \in \Z$.
+\end{lemma}
+
+\begin{proof}
+For any $S \ne 0$, choose $j_0$ with $S_{j_0} = 1$ and let $\eps$ flip only coordinate $j_0$.
+Then $\chi_\eps(S) = -1$, so $a(S) = (\sigma_\eps a)(S) = -a(S)$, forcing $a(S) = 0$.
+\end{proof}
+
+Now suppose $\Delta = \sum_{i=1}^N \eps_i \sqrt{c_i} \ne 0$ ($1 \le c_i \le n$) has every
+$c_i$ expressible in the multiplicative tower $c_i = m_i^2 \prod_{j : S_{i,j} = 1} q_j$ for
+some $m_i \in \N$ and masks $S_i \in \{0, 1\}^d$. Forming the Galois-tower norm over a
+subspace of $\F_2^d$ of rank $r \le d$ yields an element invariant under all $\sigma_\eps$,
+hence an integer by Lemma~\ref{lem:tower-int}. If the norm vanishes (a degenerate conjugate
+$G(w_0) = 0$ with $w_0 \ne 1$), then adding $\Delta + G(w_0) = 2 \sum_{i \in I_+} \eps_i \sqrt{c_i}$
+reduces the rank strictly from $r$ to $r - 1$ by deleting one $\F_2$-basis vector! By
+induction on $r$, every degenerate instance drops in rank and achieves an even sharper bound.
+
+\begin{theorem}[Arbitrary $\F_2$-Rank Galois-Tower Separation]
+\label{thm:galois-tower}
+(Lean: \texttt{galois\_tower\_lower\_bound}, \texttt{galois\_tower\_even\_parity\_lower\_bound},
+\texttt{galois\_tower\_odd\_hyperplane\_lower\_bound}.)
+Let $d \ge 0$, $N \ge 1$, $n \ge 1$, $q : \mathrm{Fin}\, d \to \N$, and
+$c_i = m_i^2 \prod_{j : S_{i,j} = 1} q_j \in [1, n]$ for $i \in \mathrm{Fin}\, N$, with
+$\Delta = \sum_{i=1}^N \eps_i \sqrt{c_i} \ne 0$.
+\begin{enumerate}
+  \item \textbf{(Theorem 4A --- General Rank $d$)}
+  \[
+    |\Delta| \;\ge\; (N \sqrt{n})^{-(2^d - 1)} \;=\; N^{-(2^d - 1)}\, n^{-(2^{d-1} - 1/2)}.
+  \]
+  \item \textbf{(Theorem 4A' --- Even-Parity 2-Adic Boost)} If $d \ge 1$, $N \ge 2$, and
+  $\sum_{i=1}^N c_i \equiv 0 \pmod{2}$ (with $q_j$ squarefree or general $c_i$ parity), then
+  $2^{2^{d-1}}$ divides the non-degenerate tower norm, boosting the lower bound by a factor
+  of $2^{2^{d-1}}$ (and $2$ in degenerate branches) via strong rank descent.
+  \item \textbf{(Theorem 4B --- Odd-Hyperplane Half-Norm Collapse)} If $d \ge 2$ and there
+  exists a character $\chi \in \{+1, -1\}^d$ such that $\chi(S_i) = -1$ for all $i$ (e.g.,
+  the standard $2k$-term SSR setting with $r$ independent even-size multiplicative square
+  relations, where $d = 2k - r$), then the product over the $2^{d-1}$-element coset
+  $\{\eps : \eps_{j_0} = +1\}$ is already invariant (up to an even number of signs $-1$),
+  halving the degree once more:
+  \[
+    |\Delta| \;\ge\; (N \sqrt{n})^{-(2^{d-1} - 1)} \;=\; N^{-(2^{d-1} - 1)}\, n^{-(2^{d-2} - 1/2)}.
+  \]
+  In particular, for $k = 3$ ($N = 6$), $r = 0, 1, 2, 3$ independent even-size square
+  relations drop the exponent monotonically along
+  \[
+    -\frac{31}{2} \;\longrightarrow\; -\frac{15}{2} \;\longrightarrow\; -\frac{7}{2}
+    \;\longrightarrow\; -\frac{3}{2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Corollary: $k$-Independent Separation for $P$-Smooth Integers}
+
+Every positive integer $x$ whose prime factors lie in a fixed set of $d$ primes
+$p_0, \dots, p_{d-1}$ factors uniquely as $x = m^2 \prod_{j : S_j = 1} p_j$ by extracting
+the even powers of each prime (\texttt{smooth\_factor\_decomp}). Applying Theorem~4A
+immediately yields:
+
+\begin{theorem}[$P$-Smooth $k$-Independent Separation]
+\label{thm:psmooth}
+(Lean: \texttt{p\_smooth\_ssr\_lower\_bound}, \texttt{five\_smooth\_ssr\_lower\_bound}.)
+Let $p_0, \dots, p_{d-1}$ be $d$ primes (for instance, all $d = \pi(P)$ primes $\le P$).
+For \emph{every} $k \ge 1$, every $n \ge 1$, and all $P$-smooth integers $1 \le a_i, b_j \le n$
+with $\Delta = \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \ne 0$:
+\begin{equation}\label{eq:psmooth}
+  |\Delta| \;\ge\; (2k \sqrt{n})^{-(2^d - 1)} \;=\; (2k)^{-(2^d - 1)}\, n^{-(2^{d-1} - 1/2)}.
+\end{equation}
+In particular, for $5$-smooth integers ($d = 3$, primes $\{2, 3, 5\}$),
+\[
+  |\Delta| \;\ge\; \frac{1}{(2k)^7\, n^{7/2}} \qquad \forall k \ge 1,\; \forall n \ge 1,
+\]
+whose $n$-exponent $-7/2$ is completely independent of $k$!
+\end{theorem}
+
+For example, at $k = 4$, the $5$-smooth instance
+$\Delta = \sqrt{1} + \sqrt{2} + \sqrt{3} + \sqrt{5} - \sqrt{6} - \sqrt{10} - \sqrt{15} - \sqrt{30}$
+has minimal polynomial of degree $8$ instead of $128$ (certified in Section~\ref{sec:cert}),
+with exact integer tower norm $-1\,472\,256$.
+
+%-------------------------------------------------------------------------------
+\section{Formal Verification in Lean 4.36.0 and Pure-Rust Certification}
+\label{sec:cert}
+%-------------------------------------------------------------------------------
+
+\subsection{Pure Lean 4.36.0 Kernel Audit (46 Exported Theorems, 10 Modules)}
+
+The entire Lean~4.36.0 codebase (\texttt{lean/SSRK3/}) compiles with zero errors via
+\texttt{lake build SSRK3} and passes an automated forbidden-keyword check confirming zero
+occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom},
+\texttt{unsafe}, or \texttt{opaque}. Running \texttt{lake env lean check\_axioms.lean}
+audits all 46 exported theorems (Table~\ref{tab:lean}): \texttt{s2\_cert\_ok} uses no
+axioms at all, and every remaining theorem depends strictly on
+\texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4.36.0 module architecture and axiom audit (\texttt{lean/check\_axioms.lean}).}
+\label{tab:lean}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r l@{}}
+\toprule
+Module & Thms & Key Exported Results \\
+\midrule
+\texttt{PureCertS2} & 1 & \texttt{s2\_cert\_ok} (zero axioms, 1,047-leaf pure-Init cert) \\
+\texttt{NormAndDegeneracy} & 3 & \texttt{M3\_is\_int}, \texttt{M3\_even\_parity\_div\_65536}, \texttt{k3\_degenerate\_lower\_bound} \\
+\texttt{Phi3GlobalMax} & 2 & \texttt{Phi3\_global\_max\_exact}, \texttt{Phi3\_le\_5980} \\
+\texttt{K3LowerBound} & 3 & \texttt{k3\_lower\_bound\_all\_n}, \texttt{k3\_asymptotic\_sharp\_floor}, \texttt{k3\_lower\_bound\_even\_parity} \\
+\texttt{AllKParseval} & 6 & \texttt{all\_k\_parseval\_lower\_bound}, \texttt{all\_m\_even\_parity\_half\_norm\_div}, \texttt{all\_k\_parseval\_even\_parity\_lower\_bound} \\
+\texttt{SpreadAndSubfield} & 10 & v2 $k=3$ spread, Vandermonde count, v2 $r=1$ subfield collapse \\
+\texttt{BipartiteSOS} (v3) & 6 & \texttt{bipartite\_sos\_matrix\_ineq}, \texttt{all\_k\_bipartite\_sos\_lower\_bound}, \texttt{all\_k\_bipartite\_sos\_even\_parity\_lower\_bound} \\
+\texttt{SpreadAllK} (v3) & 6 & \texttt{balanced\_parseval\_identity}, \texttt{all\_k\_spread\_lower\_bound}, \texttt{all\_k\_spread\_lower\_bound\_nl}, \texttt{all\_k\_spread\_even\_parity\_lower\_bound} \\
+\texttt{GaloisTower} (v3) & 7 & \texttt{tower\_invariant\_is\_int}, \texttt{galois\_tower\_lower\_bound}, \texttt{galois\_tower\_odd\_hyperplane\_lower\_bound}, \texttt{p\_smooth\_ssr\_lower\_bound} \\
+\texttt{K3Sharp5980} (v3) & 2 & \texttt{k3\_lower\_bound\_all\_n\_5980}, \texttt{k3\_lower\_bound\_even\_parity\_5980} \\
+\midrule
+\textbf{Total} & \textbf{46} & Strictly \texttt{[propext, Classical.choice, Quot.sound]} (0 \texttt{sorry}) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Independent Pure-Rust Certification (\texttt{pandroots}, \texttt{pandsysroots}, \texttt{pandrealpcs})}
+
+As an independent computational audit alongside the Lean~4 kernel proof and our 250-digit
+Python checker (\texttt{scripts/verify\_claims.py}), the standalone Rust crate
+\texttt{rust-certifier/} uses three published \texttt{crates.io} verification engines
+(zero homotopy, zero heuristics): \texttt{pandroots 0.31.0} (certified complex root discs
+for all roots with multiplicity), \texttt{pandrealpcs 0.31.0} (cryptographic polynomial root
+commitments and independent verification), and \texttt{pandsysroots 0.34.0} (interval-arithmetic
+Krawczyk contraction certification for multivariate polynomial systems). Every test passes
+in $< 0.05$\,s (Table~\ref{tab:rust}).
+
+\begin{table}[ht]
+\centering
+\caption{Independent pure-Rust certificates verified by \texttt{rust-certifier/}
+(\texttt{cargo test --release \&\& cargo run --release}).}
+\label{tab:rust}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+Target & Engines & Certified Output & Key Metric \\
+\midrule
+$\Phi_3$ quintic $Q_3(s) = 0$ & \texttt{pandroots} + \texttt{pandrealpcs} & 5 simple real roots, unique $s^* \in (2/3, 1)$ & rad $\le 3.49 \times 10^{-12}$ (90 B) \\
+$\Phi_3$ 2D interior stratum & \texttt{pandsysroots} (2D Krawczyk) & $s = 0.740148952586$, $v_1 = 0.610223428879$ & $\rho = 1.14 \times 10^{-9}$, $\Phi_3 \approx 29.98$ \\
+$\Phi_3$ 8D global extremum & \texttt{pandsysroots} (8D Krawczyk) & $\Phi_3(s^*) \in [5979.859457972, 5979.859457981]$ & $\rho = 4.27 \times 10^{-9} < 5980$ \\
+$\Phi_4$ octic $Q_4(s) = 0$ & all 3 + \texttt{BigRational} & 8 simple real roots, unique $s_4^* \in (3/4, 1)$ & $\Phi_4(s_4^*) \approx 8.6938 \times 10^{22}$ \\
+MinPoly deg 4 ($k=2$, $3$-sm) & \texttt{pandroots} + \texttt{pandrealpcs} & 4 simple real roots, $v_2(\text{const}) = 2$ & 64 B commitment \\
+MinPoly deg 8 ($k=2$, even) & \texttt{pandroots} + \texttt{pandrealpcs} & 8 simple real roots, $v_2(\text{const}) = 8 \ge 4$ & 123 B commitment \\
+MinPoly deg 8 ($k=4$, $5$-sm) & \texttt{pandroots} + \texttt{pandrealpcs} & 8 simple real roots (deg $128 \to 8$), $v_2 = 8$ & 124 B commitment \\
+MinPoly deg 16 ($k=3$, $r=1$) & \texttt{pandroots} + \texttt{pandrealpcs} & 16 simple real roots (deg $32 \to 16$), $v_2 = 18 \ge 8$ & 261 B commitment \\
+MinPoly deg 32 ($k=3$, gen.) & \texttt{pandroots} + \texttt{pandrealpcs} & 32 simple real roots, $v_2(\text{const}) = 24 \ge 16$ & 549 B commitment \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%-------------------------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{BFMS00}
+C.~Burnikel, R.~Fleischer, K.~Mehlhorn, and S.~Schirra,
+\emph{A strong and easily computable separation bound for arithmetic expressions involving
+radicals},
+Algorithmica \textbf{27} (2000), no.~1, 87--99.
+
+\bibitem{QianWang06}
+J.~Qian and C.~A.~Wang,
+\emph{How much precision is needed to compare two sums of square roots of integers?},
+Information Processing Letters \textbf{100} (2006), no.~5, 194--198.
+
+\bibitem{TOPP33}
+E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke (eds.),
+\emph{The Open Problems Project, Problem 33: Sum of Square Roots}
+(with optimal $k = 2$ tables by M.~Glisse up to $n = 312\,563$),
+\url{https://topp.openproblem.net/p33}.
+
+\bibitem{BesevicSSRK3v2}
+I.~Besevic,
+\emph{Sharp Lower Bounds, Universal Parseval Separation, and Structural Exponent-Breaking
+for the Sum-of-Square-Roots Problem ($k = 3$ and General $k$) -- Version 2},
+GitHub repository \texttt{ivan-fr/ssr-k3-lower-bounds-v2}, 2026.
+
+\bibitem{BesevicUpperV3}
+I.~Besevic,
+\emph{Breaking the Linear-Ansatz Barrier for the Sum-of-Square-Roots Problem -- Version 3},
+GitHub repository \texttt{ivan-fr/sum-of-square-roots-v3}, 2026.
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 Theorem Prover and Programming Language},
+in \emph{Automated Deduction -- CADE 28}, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\end{thebibliography}
+
+\end{document}

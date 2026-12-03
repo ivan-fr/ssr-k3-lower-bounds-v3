@@ -1,0 +1,13 @@
+[package]
+name = "ssr-k3-v3-certifier"
+version = "0.1.0"
+edition = "2021"
+description = "Independent pure-Rust certified verification for SSR k=3 & General-k Lower Bounds v3 using pandroots, pandsysroots, and pandrealpcs"
+
+[dependencies]
+pandroots = "0.31.0"
+pandsysroots = "0.34.0"
+pandrealpcs = "0.31.0"
+num-bigint = "0.4"
+num-rational = "0.4"
+num-traits = "0.2"

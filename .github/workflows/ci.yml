@@ -1,0 +1,67 @@
+name: CI — Lean 4 Proofs, Pure-Rust Certifier, 250-Digit Verification & Paper Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lean4-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Fetch Mathlib cache & build SSRK3
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build SSRK3
+      - name: Audit all 46 theorems & forbid sorry/admit/native_decide/axiom/unsafe/opaque
+        working-directory: lean
+        run: |
+          ! grep -rnE "\b(sorry|admit|native_decide|axiom |unsafe |opaque )\b" SSRK3/ SSRK3.lean
+          lake env lean check_axioms.lean | tee axioms.log
+          ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" axioms.log
+
+  rust-certifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GMP/MPFR dev libraries for rug
+        run: sudo apt-get update && sudo apt-get install -y libgmp-dev libmpfr-dev m4
+      - name: Build and run pure-Rust certifier (pandroots, pandsysroots, pandrealpcs)
+        working-directory: rust-certifier
+        run: |
+          cargo test --release
+          cargo run --release
+
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run 250-digit independent verification suite
+        run: python3 scripts/verify_claims.py
+
+  paper-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pure 7-bit ASCII LaTeX
+        run: |
+          python3 -c '
+          data = open("paper/SSR_K3_Lower_Bounds_v3.tex", "rb").read()
+          bad = [b for b in data if b >= 128]
+          assert not bad, f"Non-ASCII bytes found: {len(bad)}"
+          print("LaTeX is 100% pure 7-bit ASCII.")
+          '
+      - name: Install tectonic & compile PDF
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          ./tectonic paper/SSR_K3_Lower_Bounds_v3.tex
+          ls -lh paper/SSR_K3_Lower_Bounds_v3.pdf
