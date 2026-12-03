@@ -319,10 +319,11 @@ def verify_narrow_window():
         f"lb={float(lb_k2):.6e} <= min_gap={float(min_gap):.6e} <= witness={float(w2):.6e} <= ub={float(ub_k2):.6e}"
     )
 
-    # 2. Exhaustive k=3 narrow-window check at (m=1600, L=4) [6 * 4^4 = 1536 <= 1600]:
-    #    two-sided bound: 3/(32 m^(5/2)) <= min_gap <= W_3(m) < 3/(4 m^(5/2))
-    m3, L3 = 1600, 4
-    lb_k3 = Decimal(3) / (Decimal(32) * (Decimal(m3) ** 2) * Decimal(m3).sqrt())
+    # 2. Exhaustive k=3 exact 3/4 narrow-window check at (m=1000, L=10) [L^3 = 1000 <= m]:
+    #    exact two-sided bound: 3/(4*(m+L)^(5/2)) <= min_gap <= W_3(m) < 3/(4*m^(5/2))
+    m3, L3 = 1000, 10
+    n3 = m3 + L3
+    lb_k3 = Decimal(3) / (Decimal(4) * (Decimal(n3) ** 2) * Decimal(n3).sqrt())
     ub_k3 = Decimal(3) / (Decimal(4) * (Decimal(m3) ** 2) * Decimal(m3).sqrt())
     vals3 = [m3 + t for t in range(L3 + 1)]
     sqrts3 = {x: Decimal(x).sqrt() for x in vals3}
@@ -345,10 +346,10 @@ def verify_narrow_window():
         - 2 * Decimal(m3 + 3).sqrt()
     )
     assert lb_k3 <= min_gap3 < ub_k3
-    assert abs(min_gap3 - w3) < Decimal("1e-200")
+    assert min_gap3 <= w3 + Decimal("1e-200")
     print(
-        f"[OK] Thm 3C/3E k=3 narrow window (m={m3}, L={L3}, 6*L^4<=m): "
-        f"lb={float(lb_k3):.6e} <= min_gap={float(min_gap3):.6e} == witness={float(w3):.6e} < ub={float(ub_k3):.6e}"
+        f"[OK] Thm 3F k=3 exact 3/4 narrow window (m={m3}, L={L3}, L^3<=m): "
+        f"lb={float(lb_k3):.6e} <= min_gap={float(min_gap3):.6e} <= witness={float(w3):.6e} < ub={float(ub_k3):.6e}"
     )
 
     # 3. Verify all-k Newton-Taylor coefficients (k/2) * |binom(1/2, k)| for k = 1..6

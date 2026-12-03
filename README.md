@@ -1,4 +1,4 @@
-# Optimal Narrow-Window Separation, All-$k$ Balanced-Parseval Spread Bounds, Bipartite Sum-of-Squares Constants, and Exact Norm-Method Floors for the Sum-of-Square-Roots Problem
+# Narrow-Window Separation, Exact Asymptotic Constants for $k = 2, 3$, All-$k$ Balanced-Parseval Spread Bounds, Bipartite Sum-of-Squares Constants, and Exact Norm-Method Floors for the Sum-of-Square-Roots Problem
 
 [![CI — Lean 4, Rust Certifier, 250-Digit Python & Paper](https://github.com/ivan-fr/ssr-k3-lower-bounds-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/ssr-k3-lower-bounds-v3/actions/workflows/ci.yml)
 
@@ -7,19 +7,20 @@
 
 ## Overview & Main Results
 
-This repository provides a **100% pure Lean 4.36.0** formalization (**54 audited theorems across 11 modules**, zero `sorry`/`admit`/`native_decide`/`unsafe`/`opaque`, strictly `[propext, Classical.choice, Quot.sound]`), an independent pure-Rust certification suite (`pandroots 0.31.0`, `pandsysroots 0.34.0`, `pandrealpcs 0.31.0`), a 250-digit + brute-force Python verifier, and the complete AMS LaTeX paper for lower bounds on the Sum-of-Square-Roots separation function
+This repository provides a **100% pure Lean 4.36.0** formalization (**59 audited theorems across 12 modules**, zero `sorry`/`admit`/`native_decide`/`unsafe`/`opaque`, strictly `[propext, Classical.choice, Quot.sound]`), an independent pure-Rust certification suite (`pandroots 0.31.0`, `pandsysroots 0.34.0`, `pandrealpcs 0.31.0`), a 250-digit + brute-force Python verifier, and the complete AMS LaTeX paper for lower bounds on the Sum-of-Square-Roots separation function
 
 $$r(n, k) = \min \left\{ \left|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\right| > 0 \;:\; 1 \le a_i, b_j \le n \right\}$$
 
 and its windowed version $r_{[m, m+L]}(k)$ over $[m, m + L]$ ($n = m + L$).
 
-1. **Optimal Narrow-Window Separation for All $k \ge 1$ (`NarrowWindow.lean`) — Linear Exponent $-(k - \frac{1}{2})$, Independent of $L$:**
+1. **Narrow-Window Separation for All $k \ge 1$ & Exact Asymptotic Constants for $k = 2, 3$ (`NarrowWindow.lean`, `K3NarrowExact.lean`) — Linear Exponent $-(k - \frac{1}{2})$, Independent of $L$:**
    - **All $k \ge 1$ (`all_k_narrow_window_newton_taylor`):** Whenever $2k\, L^{k+1} \le m$, pure $\mathbb{Z}[X]$ Newton power-sum divisibility + alternating Taylor bounds prove
      $$r_{[m, m+L]}(k) \;\ge\; \frac{k}{2}\left|\binom{1/2}{k}\right| m^{-(k - 1/2)}$$
-     with **zero dependence on $L$**. Consequently, any construction seeking separation $o_k(n^{-(k-1/2)})$ must span a window of width $L = \Omega_k(n^{1/(k+1)})$.
-   - **Exact two-sided $k = 2$ bound up to $L \le \sqrt{m}$ (`k2_narrow_window_exact_quarter`, `k2_narrow_window_upper_sharp`):** Eliminates the $L^{-2}$ loss completely and pins down both the exact exponent $-3/2$ and exact asymptotic constant $1/4$:
-     $$\frac{1}{4}\,(m + L)^{-3/2} \;\le\; r_{[m, m+L]}(2) \;\le\; \frac{1}{4}\, m^{-3/2} \qquad (2 \le L \le \sqrt{m}).$$
-   - **Two-sided $k = 3$ sharpness (`k3_narrow_window_lower_bound`, `k3_narrow_window_upper_sharp`):** Proves $\frac{3}{32}\, m^{-5/2} \le r_{[m, m+L]}(3) \le \frac{3}{4}\, m^{-5/2}$ for $4 \le L \le (m/6)^{1/4}$, establishing $r_{[m, m+L]}(3) = \Theta(n^{-5/2})$ from both sides in Lean 4.
+     with **zero dependence on $L$**. The connection between small SSR gaps and Prouhet–Tarry–Escott (PTE) identities is classical (Qian–Wang 2006); our exponent $-(k - \frac{1}{2})$ is proved optimal (with exact constants $1/4$ and $3/4$) in Lean 4 for $k = 2, 3$, and is optimal in exponent for every $k$ admitting an ideal PTE solution of size $k$ (known for $k \le 10$ and $k = 12$; Borwein–Ingalls 1994). Any construction achieving separation $o_k(n^{-(k-1/2)})$ must span a window of width $L = \Omega_k(n^{1/(k+1)})$.
+   - **Exact two-sided $k = 2$ bound up to $L \le m^{1/2}$ (`k2_narrow_window_exact_quarter`, `k2_narrow_window_upper_sharp`):** Pins down both the exact exponent $-3/2$ and exact asymptotic constant $1/4$:
+     $$\frac{1}{4}\,(m + L)^{-3/2} \;\le\; r_{[m, m+L]}(2) \;\le\; \frac{1}{4}\, m^{-3/2} \qquad (2 \le L \le m^{1/2}).$$
+   - **Exact two-sided $k = 3$ bound up to $L \le m^{1/3}$ (`k3_narrow_window_exact_three_quarters`, `k3_narrow_window_upper_sharp`):** Proves both the exact exponent $-5/2$ and exact asymptotic constant $3/4$ (closing the $8\times$ gap from $3/32$ and widening $L \le (m/6)^{1/4}$ to $L \le m^{1/3}$ for all $m \ge 1$) via $|e_3(v) - e_3(u)| \ge 4$ for integer $k = 3$ PTE pairs, cubic root interlacing, and a pure Rolle-theorem $3$-convexity proof:
+     $$\frac{3}{4}\,(m + L)^{-5/2} \;\le\; r_{[m, m+L]}(3) \;\le\; \frac{3}{4}\, m^{-5/2} \qquad (4 \le L \le m^{1/3}).$$
 2. **Unconditional All-$k$ Spread-$L$ Bounds via Balanced Parseval Identities (`SpreadAllK.lean`):**
    - Valid for **all** $k \ge 2$ and **all** $L \ge 1$ (covering wider windows such as $L \asymp n^{1/2}$ beyond the narrow-window threshold), saving all $N_{\mathrm{bal}}(k) = \frac{1}{2}\binom{2k}{k} - 1$ powers of $n$ ($n^{-3/2} L^{-2}$ at $k=2$, $n^{-13/2} L^{-9}$ at $k=3$ with $63.48\times$–$32\,504\times$ sharper constant than v2, $n^{-59/2} L^{-34}$ at $k=4$), boosted by $2^{2^{2k-2}}$ under even parity.
 3. **Improved Generic Norm-Method Constants (`BipartiteSOS.lean`, `K3Sharp5980.lean`):**
@@ -28,22 +29,23 @@ and its windowed version $r_{[m, m+L]}(k)$ over $[m, m + L]$ ($n = m + L$).
 4. **Elementary Arbitrary $\mathbb{F}_2$-Rank Galois-Tower Formalization & $P$-Smooth Observation (`GaloisTower.lean`):**
    - Explicit finite-rank $\mathbb{Z}$-algebra `SqrtTower d` (zero Galois-theory black boxes) handling arbitrary $r = 2k - d$ multiplicative square relations, together with the elementary degree-$2^d$ observation that $P$-smooth integers ($d = \pi(P)$ primes) satisfy $|\Delta| \ge (2k)^{-(2^d-1)} n^{-(2^{d-1}-1/2)}$ for all $k \ge 1$.
 
-## Audited Lean 4.36.0 Modules (54 Exported Theorems, 11 Modules)
+## Audited Lean 4.36.0 Modules (59 Exported Theorems, 12 Modules)
 
 | Module | Audited Thms | Main Theorems |
 | :--- | ---: | :--- |
 | `SSRK3.NarrowWindow` | 8 | `newton_identity_int`, `all_k_narrow_window_newton_taylor`, `k2_narrow_window_exact_quarter`, `k2_narrow_window_upper_sharp`, `k3_narrow_window_lower_bound`, `k3_narrow_window_upper_sharp` |
+| `SSRK3.K3NarrowExact` | 5 | `pte3_e3_diff_ge_four`, `cubic_interlacing_of_shift`, `three_convex_sum_le`, `k3_equal_p1_p2_exact_three_quarters`, `k3_narrow_window_exact_three_quarters` |
 | `SSRK3.SpreadAllK` | 6 | `balanced_parseval_identity`, `all_k_spread_lower_bound`, `all_k_spread_lower_bound_nl`, `all_k_spread_even_parity_lower_bound`, $k=2,4$ corollaries |
 | `SSRK3.BipartiteSOS` | 6 | `bipartite_sos_matrix_ineq`, `bipartite_entropy_three_halves`, `all_k_bipartite_sos_lower_bound`, `all_k_bipartite_sos_even_parity_lower_bound` |
 | `SSRK3.GaloisTower` | 7 | `tower_invariant_is_int`, `galois_tower_lower_bound`, `galois_tower_even_parity_lower_bound`, `galois_tower_odd_hyperplane_lower_bound`, `p_smooth_ssr_lower_bound`, `five_smooth_ssr_lower_bound` |
 | `SSRK3.K3Sharp5980` | 2 | `k3_lower_bound_all_n_5980`, `k3_lower_bound_even_parity_5980` |
 | `SSRK3.PureCertS2` – `SpreadAndSubfield` | 25 | Core v1/v2 modules (`s2_cert_ok` zero axioms, $\Phi_3$ global maximum, all-$k$ Parseval & 2-adic parity) |
-| **Total** | **54** | Strictly `[propext, Classical.choice, Quot.sound]` (`s2_cert_ok`: no axioms) |
+| **Total** | **59** | Strictly `[propext, Classical.choice, Quot.sound]` (`s2_cert_ok`: no axioms) |
 
 ## Quick Verification
 
 ```bash
-# 1. Lean 4.36.0 kernel build, 54-theorem axiom audit & forbidden-keyword check
+# 1. Lean 4.36.0 kernel build, 59-theorem axiom audit & forbidden-keyword check
 cd lean && lake exe cache get && lake build SSRK3 && lake env lean check_axioms.lean
 ! grep -rnE "\b(sorry|admit|native_decide|axiom |unsafe |opaque )\b" SSRK3/ SSRK3.lean
 

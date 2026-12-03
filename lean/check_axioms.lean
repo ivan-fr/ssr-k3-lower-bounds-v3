@@ -43,7 +43,7 @@ import SSRK3
 #print axioms SSRK3.k2_spread_allk_corollary
 #print axioms SSRK3.k4_spread_allk_corollary
 
--- New v3 theorems: Optimal Narrow-Window Newton-Taylor & Two-Sided Sharpness (8)
+-- New v3 theorems: Narrow-Window Newton-Taylor & Exact k=2,3 Constants (13)
 #print axioms SSRK3.newton_identity_int
 #print axioms SSRK3.newton_first_nonzero_power_sum
 #print axioms SSRK3.sqrt_one_add_taylor_rem_bounds
@@ -52,6 +52,11 @@ import SSRK3
 #print axioms SSRK3.k2_narrow_window_upper_sharp
 #print axioms SSRK3.k3_narrow_window_upper_sharp
 #print axioms SSRK3.k3_narrow_window_lower_bound
+#print axioms SSRK3.pte3_e3_diff_ge_four
+#print axioms SSRK3.cubic_interlacing_of_shift
+#print axioms SSRK3.three_convex_sum_le
+#print axioms SSRK3.k3_equal_p1_p2_exact_three_quarters
+#print axioms SSRK3.k3_narrow_window_exact_three_quarters
 
 -- New v3 theorems: Arbitrary F2-rank Galois Tower & P-Smooth (7)
 #print axioms SSRK3.tower_invariant_is_int

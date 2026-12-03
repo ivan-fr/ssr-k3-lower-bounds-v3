@@ -27,17 +27,17 @@
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\eps}{\varepsilon}
 
-\title[Optimal Narrow-Window Separation and Norm-Method Bounds for SSR]{%
-Optimal Narrow-Window Separation, All-$k$ Balanced-Parseval Spread Bounds,
-Bipartite Sum-of-Squares Constants, and Exact Norm-Method Floors for the
-Sum-of-Square-Roots Problem}
+\title[Narrow-Window Separation and Norm-Method Bounds for SSR]{%
+Narrow-Window Separation, Exact Asymptotic Constants for $k = 2, 3$,
+All-$k$ Balanced-Parseval Spread Bounds, Bipartite Sum-of-Squares Constants,
+and Exact Norm-Method Floors for the Sum-of-Square-Roots Problem}
 
 \author{Ivan Besevic}
 \address{ESIEE-IT, France}
 \email{ivan.besevic@edu.esiee-it.fr}
 \date{December 3, 2026}
 \thanks{ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}.
-All 54 exported theorems across 11 modules are machine-checked in Lean~4.36.0 with zero
+All 59 exported theorems across 12 modules are machine-checked in Lean~4.36.0 with zero
 \texttt{sorry}, zero \texttt{admit}, and zero \texttt{native\_decide}, relying strictly on
 the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}
 (with the core interval certificate depending on no axioms at all). Independent polynomial
@@ -46,8 +46,8 @@ root and multivariate critical-point certificates are verified in pure Rust via
 
 \subjclass[2020]{Primary 11J25, 11Y16; Secondary 68Q25, 68V20}
 \keywords{Sum-of-Square-Roots problem, narrow-window separation, Newton identities,
-balanced Parseval identity, bipartite sum-of-squares, $2$-adic norm divisibility,
-Galois-tower formalization, Lean 4}
+Prouhet--Tarry--Escott problem, $3$-convexity, balanced Parseval identity,
+bipartite sum-of-squares, $2$-adic norm divisibility, Galois-tower formalization, Lean 4}
 
 \begin{document}
 
@@ -56,30 +56,37 @@ Let $r(n, k)$ denote the minimum positive value of
 $\bigl|\sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j}\bigr|$
 over integers $1 \le a_i, b_j \le n$, and let $r_{[m, m+L]}(k)$ denote the same minimum
 restricted to a window $[m, m + L]$ ($n = m + L$). We establish four families of
-machine-checked lower bounds (54 audited theorems across 11 Lean~4.36.0 modules), together
+machine-checked lower bounds (59 audited theorems across 12 Lean~4.36.0 modules), together
 with independent pure-Rust polynomial/Krawczyk certificates and 250-digit arithmetic checks:
 \begin{enumerate}
-  \item \textbf{Optimal Narrow-Window Separation for All $k \ge 1$ (Linear Exponent
-  $-(k - \frac{1}{2})$, Independent of $L$).}
+  \item \textbf{Narrow-Window Separation for All $k \ge 1$ and Exact Asymptotic Constants
+  for $k = 2, 3$ (Linear Exponent $-(k - \frac{1}{2})$, Independent of $L$).}
   Combining pure $\Z[X]$ Newton power-sum divisibility ($r \mid (p_r(u) - p_r(v))$) with
   exact alternating Taylor remainder bounds for $\sqrt{1 + t}$, we prove that for every
   $k \ge 1$, $m \ge 1$, and $L \ge 1$ satisfying $2k\, L^{k+1} \le m$,
   \[
     r_{[m, m + L]}(k) \;\ge\; \frac{k}{2}\left|\binom{1/2}{k}\right| m^{-(k - 1/2)},
   \]
-  achieving the optimal linear exponent $-(k - \frac{1}{2})$ with \emph{zero} $L$-loss.
-  At $k = 2$, an exact rationalized argument extends this up to $L \le \sqrt{m}$ with
-  matching two-sided bounds
+  achieving the linear exponent $-(k - \frac{1}{2})$ with \emph{zero} $L$-loss.
+  This exponent is matched by any ideal Prouhet--Tarry--Escott (PTE) solution of size $k$
+  (known for $k \le 10$ and $k = 12$~\cite{BorweinIngalls94}), and we establish both the
+  exact exponent and exact asymptotic constant from both sides in Lean~4 for $k = 2$ and
+  $k = 3$:
   \[
     \frac{1}{4}\,(m + L)^{-3/2} \;\le\; r_{[m, m + L]}(2) \;\le\; \frac{1}{4}\, m^{-3/2}
-    \qquad (2 \le L \le \sqrt{m}),
+    \qquad (2 \le L \le m^{1/2}),
   \]
-  determining both the exact exponent $-3/2$ and exact asymptotic constant $1/4$.
-  At $k = 3$, matching two-sided bounds prove
-  $\frac{3}{32}\, m^{-5/2} \le r_{[m, m+L]}(3) \le \frac{3}{4}\, m^{-5/2}$ for
-  $4 \le L \le (m/6)^{1/4}$, establishing $r_{[m, m+L]}(3) = \Theta(n^{-5/2})$ in Lean~4.
-  Consequently, any construction achieving separation $o_k(n^{-(k - 1/2)})$ must use a
-  window of width $L = \Omega_k(n^{1/(k+1)})$ ($L > \sqrt{m}$ at $k = 2$).
+  \[
+    \frac{3}{4}\,(m + L)^{-5/2} \;\le\; r_{[m, m + L]}(3) \;\le\; \frac{3}{4}\, m^{-5/2}
+    \qquad (4 \le L \le m^{1/3}).
+  \]
+  The exact $k = 3$ lower constant $3/4$ rests on an elementary proof that every integer
+  PTE pair $(u, v) \in \Z^3 \times \Z^3$ with matching $p_1, p_2$ and $e_3(u) \ne e_3(v)$
+  satisfies $|e_3(v) - e_3(u)| \ge 4$, combined with cubic root interlacing and a pure
+  Rolle-theorem $3$-convexity inequality (zero integration) applied to
+  $\phi(x) = \sqrt{x} - \frac{1}{16} n^{-5/2} x^3$. Consequently, any construction
+  achieving separation $o_k(n^{-(k - 1/2)})$ must use a window of width
+  $L = \Omega_k(n^{1/(k+1)})$ ($L > m^{1/2}$ at $k = 2$, $L > m^{1/3}$ at $k = 3$).
 
   \item \textbf{Unconditional All-$k$ Spread-$L$ Bounds via Balanced Parseval Identities.}
   For arbitrary window widths $L \ge 1$ beyond the narrow-window threshold (such as
@@ -174,17 +181,23 @@ and~\ref{sec:k3} retain the classical exponent $-E_k$ and improve only the multi
 constants (achieving the exact integer ceiling $1/5980$ for the norm method at $k = 3$,
 not for the true value of $r(n, 3)$ itself, which is orders of magnitude larger).
 
-The central structural contribution of this paper is our **two-regime analysis of windowed
-inputs $a_i, b_j \in [m, m + L]$** (Sections~\ref{sec:narrow} and~\ref{sec:spread}):
+The central structural contribution of this paper is our \textbf{two-regime analysis of windowed
+inputs $a_i, b_j \in [m, m + L]$} (Sections~\ref{sec:narrow} and~\ref{sec:spread}):
 \begin{itemize}
-  \item In the \emph{narrow-window regime} ($2k\, L^{k+1} \le m$ for general $k$, and
-  $L \le \sqrt{m}$ for $k = 2$), Section~\ref{sec:narrow} proves an **optimal linear
-  exponent $-(k - \frac{1}{2})$ completely independent of $L$**, with matching upper
-  witnesses formalized in Lean~4 at $k = 2$ (exact constant $1/4$) and $k = 3$
-  ($\Theta(n^{-5/2})$). Because every known small-gap construction~\cite{QianWang06,BesevicUpperV3}
-  places all $2k$ radicands inside a localized window around a large base $m$, this proves
-  an explicit lower threshold $L = \Omega_k(n^{1/(k+1)})$ on the window width required to
-  beat $n^{-(k - 1/2)}$.
+  \item In the \emph{narrow-window regime} ($2k\, L^{k+1} \le m$ for general $k$,
+  $L \le m^{1/2}$ for $k = 2$, and $L \le m^{1/3}$ for $k = 3$), Section~\ref{sec:narrow}
+  proves a \textbf{linear exponent $-(k - \frac{1}{2})$ completely independent of $L$}.
+  The link between small SSR gaps and Prouhet--Tarry--Escott (PTE) identities is classical
+  (used constructively in~\cite{QianWang06} to obtain upper bounds); here we turn Newton
+  power-sum divisibility and $3$-convexity into matching lower bounds. Our exponent
+  $-(k - \frac{1}{2})$ is proved optimal (together with exact asymptotic constants $1/4$
+  and $3/4$) in Lean~4 at $k = 2$ and $k = 3$, and is optimal in exponent for every $k$
+  admitting an ideal PTE solution of size $k$ (known for $k \le 10$ and
+  $k = 12$~\cite{BorweinIngalls94}). Because known small-gap
+  constructions~\cite{QianWang06,BesevicUpperV3} place all $2k$ radicands inside a
+  localized window around a large base $m$, this proves an explicit lower threshold
+  $L = \Omega_k(n^{1/(k+1)})$ ($L > m^{1/2}$ at $k = 2$, $L > m^{1/3}$ at $k = 3$) on the
+  window width required to beat $n^{-(k - 1/2)}$.
   \item In the complementary \emph{wide-window regime} (arbitrary $L \ge 1$, including
   $L \asymp n^{1/2}$), Section~\ref{sec:spread} proves an unconditional all-$k$ Spread-$L$
   bound via the Balanced Parseval identity, saving $N_{\mathrm{bal}}(k) = \frac{1}{2}\binom{2k}{k} - 1$
@@ -194,16 +207,16 @@ inputs $a_i, b_j \in [m, m + L]$** (Sections~\ref{sec:narrow} and~\ref{sec:sprea
 \begin{table}[ht]
 \centering
 \caption{Summary of results in this paper versus classical BFMS~\eqref{eq:bfms} and
-v2~\cite{BesevicSSRK3v2}. All bounds are machine-checked in Lean~4.36.0 (54 theorems).}
+v2~\cite{BesevicSSRK3v2}. All bounds are machine-checked in Lean~4.36.0 (59 theorems).}
 \label{tab:overview}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llll@{}}
 \toprule
 Regime & BFMS~\eqref{eq:bfms} & v2~\cite{BesevicSSRK3v2} & v3 (this paper) \\
 \midrule
-Narrow window, all $k$ ($2k L^{k+1} \le m$) & $n^{-E_k}$ & --- & $\mathbf{\frac{k}{2}|\binom{1/2}{k}|\, m^{-(k-1/2)}}$ (optimal linear exp., indep.\ of $L$) \\
-Narrow window, $k = 2$ ($L \le \sqrt{m}$) & $4^{-7} n^{-7/2}$ & --- & $\mathbf{\frac{1}{4}(m+L)^{-3/2} \le r \le \frac{1}{4} m^{-3/2}}$ (exact exp.\ \& const!) \\
-Narrow window, $k = 3$ ($6 L^4 \le m$) & $6^{-31} n^{-31/2}$ & --- & $\mathbf{\frac{3}{32} m^{-5/2} \le r \le \frac{3}{4} m^{-5/2}}$ ($\Theta(n^{-5/2})$ two-sided) \\
+Narrow window, all $k$ ($2k L^{k+1} \le m$) & $n^{-E_k}$ & --- & $\mathbf{\frac{k}{2}|\binom{1/2}{k}|\, m^{-(k-1/2)}}$ (linear exp., indep.\ of $L$; opt.\ for ideal PTE $k$) \\
+Narrow window, $k = 2$ ($2 \le L \le m^{1/2}$) & $4^{-7} n^{-7/2}$ & --- & $\mathbf{\frac{1}{4}(m+L)^{-3/2} \le r \le \frac{1}{4} m^{-3/2}}$ (exact exp.\ \& const $1/4$) \\
+Narrow window, $k = 3$ ($4 \le L \le m^{1/3}$) & $6^{-31} n^{-31/2}$ & --- & $\mathbf{\frac{3}{4}(m+L)^{-5/2} \le r \le \frac{3}{4} m^{-5/2}}$ (exact exp.\ \& const $3/4$) \\
 Spread-$L$ (all $L \ge 1$), $k = 2, 3, 4$ & $n^{-E_k}$ & $k=3$ only & All $k \ge 2$: $n^{-3/2}L^{-2}$, $n^{-13/2}L^{-9}$ ($63\times$--$32\,504\times$), $n^{-59/2}L^{-34}$ \\
 All $k \ge 2$ generic (norm const) & $(2k)^{-2E_k} n^{-E_k}$ & $e^{-1/2}(2kn)^{-E_k}$ & $\mathbf{\frac{1}{2e}(\frac{3}{2}kn)^{-E_k}}$ ($26.2\times$ at $k=3$, $2.60\times 10^7\times$ at $k=4$) \\
 All $k \ge 2$ even parity (norm const) & $(2k)^{-2E_k} n^{-E_k}$ & $\sqrt{2/e}\,(kn)^{-E_k}$ & $\mathbf{\frac{1}{\sqrt{2}\,e}(\frac{3}{4}kn)^{-E_k}}$ ($10^{83.81}\times$ BFMS at $k=4$) \\
@@ -214,7 +227,7 @@ $\F_2$-rank $d$ tower / $P$-smooth obs. & $n^{-E_k}$ & $r = 1$ only & Arbitrary 
 \end{table}
 
 %-------------------------------------------------------------------------------
-\section{Optimal Narrow-Window Separation for All $k \ge 1$}\label{sec:narrow}
+\section{Narrow-Window Separation for All $k \ge 1$ and Exact Constants for $k = 2, 3$}\label{sec:narrow}
 %-------------------------------------------------------------------------------
 
 Suppose $a_1, \dots, a_k, b_1, \dots, b_k \in [m, m + L]$ with $m \ge 1$, $L \ge 1$, and
@@ -285,7 +298,7 @@ with $F_{d+1}(t) \ge 0$ gives $F_d(t) \le |c_{d+1}| t^{d+1}$.
 
 \subsection{Main Narrow-Window Theorems and Two-Sided Sharpness}
 
-\begin{theorem}[Universal All-$k$ Optimal Narrow-Window Lower Bound]
+\begin{theorem}[Universal All-$k$ Narrow-Window Lower Bound]
 \label{thm:narrow-allk}
 (Lean: \texttt{all\_k\_narrow\_window\_newton\_taylor}.)
 Let $k \ge 1$, $m \ge 1$, $L \ge 1$ satisfy $2k\, L^{k + 1} \le m$. For all integers
@@ -298,6 +311,21 @@ $\Delta = \sum_{i=1}^k \sqrt{a_i} - \sum_{j=1}^k \sqrt{b_j} \ne 0$,
 In particular, $r_{[m, m + L]}(k) = \Omega_k(m^{-(k - 1/2)})$ with zero dependence on $L$
 throughout $L \le (m / (2k))^{1/(k+1)}$.
 \end{theorem}
+
+\begin{remark}[Sharpness and Ideal Prouhet--Tarry--Escott Solutions]
+\label{rem:pte}
+The connection between small SSR gaps and Prouhet--Tarry--Escott (PTE) identities is
+classical and was already exploited constructively by Qian and Wang~\cite{QianWang06}.
+Specifically, any \emph{ideal} PTE solution of size $k$ --- two multisets
+$\{u_1, \dots, u_k\} \ne \{v_1, \dots, v_k\} \subset [0, L_k]$ matching all power sums
+$p_1, \dots, p_{k-1}$ --- yields an upper bound
+$r_{[m, m + L]}(k) \le O_k(m^{-(k - 1/2)})$ for $L \ge L_k$, matching the exponent of
+Theorem~\ref{thm:narrow-allk}. Ideal PTE solutions are currently known for $k \le 10$
+and $k = 12$~\cite{BorweinIngalls94}; thus the exponent $-(k - \frac{1}{2})$ is proved
+optimal for $k = 2, 3$ in Lean~4 below, is optimal for every $k$ admitting an ideal PTE
+solution (in particular $k \le 10$ and $k = 12$), and remains conditional on the existence
+of ideal PTE solutions for general $k$.
+\end{remark}
 
 \begin{proof}
 Set $u_i = a_i - m, v_j = b_j - m \in [0, L]$ and apply Lemma~\ref{lem:newton}(2) with
@@ -367,30 +395,116 @@ For~(2), rationalizing $( \sqrt{m+1} - \sqrt{m} ) - ( \sqrt{m+2} - \sqrt{m+1} )$
 whose denominator lies in $[8 m^{3/2},\, 8(m + 2)^{3/2}]$.
 \end{proof}
 
-At $k = 3$, Theorem~\ref{thm:narrow-allk} together with the window-width-4 Prouhet--Tarry--Escott
-instance $\{m + 1, m + 1, m + 4\}$ vs.\ $\{m, m + 3, m + 3\}$ proves the exact order
-$\Theta(n^{-5/2})$ from both sides:
+At $k = 3$, Theorem~\ref{thm:narrow-allk} alone leaves an $8\times$ gap between its
+lower constant $\frac{3}{32}$ (for $6 L^4 \le m$) and the upper constant $\frac{3}{4}$
+of the window-width-$4$ PTE witness $\{m + 1, m + 1, m + 4\}$ vs.\ $\{m, m + 3, m + 3\}$.
+We close this entire $8\times$ factor \emph{and} widen the valid window from
+$L \le (m/6)^{1/4}$ to $L \le m^{1/3}$ for every $m \ge 1$, pinning down the exact
+asymptotic constant $3/4$ via three elementary ingredients formalized in
+\texttt{SSRK3/K3NarrowExact.lean}.
 
-\begin{theorem}[Two-Sided $k = 3$ Narrow-Window Sharpness]
-\label{thm:narrow-k3}
-(Lean: \texttt{k3\_narrow\_window\_lower\_bound}, \texttt{k3\_narrow\_window\_upper\_sharp}.)
-For all $m \ge 1$ and $L \ge 4$ with $6 L^4 \le m$:
+\begin{lemma}[Minimal $k = 3$ PTE Gap, Cubic Interlacing, and Rolle $3$-Convexity]
+\label{lem:k3-3convex}
+(Lean: \texttt{pte3\_e3\_diff\_ge\_four}, \texttt{cubic\_interlacing\_of\_shift},
+\texttt{three\_convex\_sum\_le}.)
 \begin{enumerate}
-  \item Every nonzero $\Delta = \sum_{i=1}^3 \sqrt{a_i} - \sum_{j=1}^3 \sqrt{b_j}$ with
-  $a_i, b_j \in [m, m + L]$ satisfies $|\Delta| \ge \frac{3}{32}\, m^{-5/2}$.
-  \item The instance $W_3(m) := 2\sqrt{m + 1} + \sqrt{m + 4} - \sqrt{m} - 2\sqrt{m + 3}$
+  \item \textbf{(Minimal $e_3$-Gap)} If $u, v \in \Z^3$ satisfy $p_1(u) = p_1(v)$,
+  $p_2(u) = p_2(v)$, and $e_3(u) \ne e_3(v)$, then $|e_3(v) - e_3(u)| \ge 4$
+  (equivalently $|p_3(v) - p_3(u)| \ge 12$).
+  \item \textbf{(Cubic Root Interlacing)} If $a_1 \le a_2 \le a_3$ and
+  $b_1 \le b_2 \le b_3$ are real numbers with $p_1(a) = p_1(b)$, $p_2(a) = p_2(b)$, and
+  $e_3(b) - e_3(a) = c > 0$, then $a_1 < b_1 \le b_2 < a_2 \le a_3 < b_3$.
+  \item \textbf{(Pure Rolle $3$-Convexity Inequality)} Under the hypotheses of~(2),
+  for any function $\phi \in C^3([a_1, b_3])$ with $\phi'''(x) \ge 0$ on $[a_1, b_3]$,
+  \[
+    \phi(a_1) + \phi(a_2) + \phi(a_3) \;\le\; \phi(b_1) + \phi(b_2) + \phi(b_3).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), assume $c := e_3(v) - e_3(u) \in \{1, 2, 3\}$ (reversing $u, v$ if needed) and
+translate by $u_1$, setting $x_i = u_i - u_1$ (so $x_1 = 0$) and $y_j = v_j - u_1$.
+Then $y_1 y_2 y_3 = e_3(y) - e_3(x) = c$, $x_2 + x_3 = y_1 + y_2 + y_3$, and
+$x_2^2 + x_3^2 = y_1^2 + y_2^2 + y_3^2$, forcing
+$(x_2 - x_3)^2 = 2(y_1^2 + y_2^2 + y_3^2) - (y_1 + y_2 + y_3)^2$ to be a perfect square.
+Up to permutation and even sign flips, the integer factorizations of $c \in \{1, 2, 3\}$
+are $(1,1,1)$, $(1,-1,-1)$, $(2,1,1)$, $(2,-1,-1)$, $(-2,1,-1)$, $(3,1,1)$, $(3,-1,-1)$,
+and $(-3,1,-1)$, whose values of $2\sum y_j^2 - (\sum y_j)^2$ lie in
+$\{-4, -3, 5, 8, 12, 13, 21\}$ --- none of which is a square! Thus $c \ge 4$.
+
+For~(2), let $P(X) = \prod(X - a_i)$ and $Q(X) = \prod(X - b_j) = P(X) - c$.
+Since $Q(a_i) = -c < 0$ and $Q(x) \to \pm\infty$ as $x \to \pm\infty$, $Q$ changes sign
+on $(a_3, \infty)$ (forcing $b_3 > a_3$), cannot vanish on $(-\infty, a_1]$ (where
+$P \le 0$ so $Q \le -c < 0$, forcing $b_1 > a_1$), and cannot vanish on $[a_2, a_3]$
+(where $P \le 0$ so $Q \le -c < 0$, forcing $b_1 \le b_2 < a_2$).
+
+For~(3), let $q(x)$ be the unique quadratic interpolating $\phi$ at $b_1, b_2, b_3$
+(Hermite interpolation $\psi(b_1) = \psi'(b_1) = \psi(b_3) = 0$ if $b_1 = b_2$, and
+Lagrange interpolation if $b_1 < b_2$), and set $\psi := \phi - q$. Then
+$\psi''' = \phi''' \ge 0$ on $[a_1, b_3]$. If $\psi(a_i) > 0$ for some $i \in \{1, 2, 3\}$,
+the interlacing $a_1 < b_1 \le b_2 < a_2 \le a_3 < b_3$ produces four zeros (with
+multiplicity) of $\psi$ or a sign change forcing three zeros of $\psi'$, two zeros of
+$\psi''$, and a point where $\psi''' < 0$ by Rolle's theorem, contradiction! Hence
+$\psi(a_i) \le 0$ for all $i$. Because $\deg q \le 2$ and $p_1(a) = p_1(b)$,
+$p_2(a) = p_2(b)$, we have $\sum q(a_i) = \sum q(b_j) = \sum \phi(b_j)$, giving
+$\sum \phi(a_i) - \sum \phi(b_j) = \sum \psi(a_i) \le 0$.
+\end{proof}
+
+\begin{theorem}[Exact Two-Sided $k = 3$ Narrow-Window Separation up to $L \le m^{1/3}$]
+\label{thm:narrow-k3}
+(Lean: \texttt{k3\_equal\_p1\_p2\_exact\_three\_quarters},
+\texttt{k3\_narrow\_window\_exact\_three\_quarters}, \texttt{k3\_narrow\_window\_upper\_sharp}.)
+\begin{enumerate}
+  \item \textbf{(Unconditional Equal-Moment Bound)} For every $n \ge 1$ and all
+  $a_1, a_2, a_3, b_1, b_2, b_3 \in [1, n]$ with $p_1(a) = p_1(b)$, $p_2(a) = p_2(b)$,
+  and $\Delta = \sum \sqrt{a_i} - \sum \sqrt{b_j} \ne 0$ (\emph{no window restriction}),
+  \[
+    |\Delta| \;\ge\; \frac{3}{4\, n^2\sqrt{n}} \;=\; \frac{3}{4}\, n^{-5/2}.
+  \]
+  \item \textbf{(Exact Narrow-Window Lower Bound)} For every $m \ge 1$, every $L \ge 1$
+  with $L^3 \le m$, and all $a_i, b_j \in [m, m + L]$ with $\Delta \ne 0$,
+  \[
+    |\Delta| \;\ge\; \frac{3}{4\,(m + L)^2\sqrt{m + L}} \;=\; \frac{3}{4}\, n^{-5/2}.
+  \]
+  \item \textbf{(Matching Upper Witness)} For every $m \ge 1$ (realized whenever $L \ge 4$),
+  the instance $W_3(m) := 2\sqrt{m + 1} + \sqrt{m + 4} - \sqrt{m} - 2\sqrt{m + 3}$
   in $[m, m + 4] \subseteq [m, m + L]$ satisfies
   \[
     \frac{3}{4\,(m + 4)^{5/2}} \;<\; W_3(m) \;<\; \frac{3}{4\, m^{5/2}}.
   \]
 \end{enumerate}
+Hence $r_{[m, m + L]}(3) = (\frac{3}{4} + o(1)) n^{-5/2}$ uniformly for $4 \le L = o(m)$
+with $L \le m^{1/3}$.
 \end{theorem}
 
 \begin{proof}
-Part~(1) is Theorem~\ref{thm:narrow-allk} at $k = 3$ ($\frac{3}{2}|\binom{1/2}{3}| = \frac{3}{32}$).
-For~(2), write $g(x) = 2\sqrt{x + 1} - \sqrt{x} - \sqrt{x + 2}$, so $W_3(m) = g(m) - g(m + 2)$.
-Three applications of the Mean Value Theorem on $[m, m + 2]$, $[c_1, c_1 + 1]$, and
-$[c_2, c_2 + 1]$ yield $\xi \in (m, m + 4)$ with $W_3(m) = \frac{3}{4}\xi^{-5/2}$.
+For~(1), sort $a_1 \le a_2 \le a_3$ and $b_1 \le b_2 \le b_3$; assuming $c := e_3(b) - e_3(a) > 0$
+(else swap $a, b$), Lemma~\ref{lem:k3-3convex}(1) gives $c \ge 4$. Apply
+Lemma~\ref{lem:k3-3convex}(3) to $\phi(x) := \sqrt{x} - \frac{1}{16} n^{-5/2} x^3$, which
+satisfies $\phi'''(x) = \frac{3}{8}(x^{-5/2} - n^{-5/2}) \ge 0$ on $[1, n]$. This yields
+\[
+  \sum_{j=1}^3 \sqrt{b_j} - \sum_{i=1}^3 \sqrt{a_i}
+  \;\ge\; \frac{1}{16\, n^{5/2}}\bigl(p_3(b) - p_3(a)\bigr)
+  \;=\; \frac{3}{16\, n^{5/2}}\bigl(e_3(b) - e_3(a)\bigr)
+  \;\ge\; \frac{3}{4\, n^{5/2}}.
+\]
+For~(2), if $p_1(a) = p_1(b)$ and $p_2(a) = p_2(b)$, part~(1) applies directly with
+$n = m + L$. Otherwise: if $L = 1$, $\Delta$ is a nonzero integer multiple of
+$\sqrt{m + 1} - \sqrt{m} = (\sqrt{m + 1} + \sqrt{m})^{-1} \ge \frac{3}{4}(m + 1)^{-5/2}$.
+If $L \ge 2$ (so $m \ge 8$) and $p_1(a) \ne p_1(b)$, order-$1$ Taylor bounds give
+$|\Delta| \ge \frac{1}{2\sqrt{m}} - \frac{3 L^2}{8 m^{3/2}} \ge \frac{1}{8\sqrt{m}} \ge \frac{3}{4}(m + L)^{-5/2}$
+since $L^2 \le L^3 \le m$ and $m + L \ge 10$. If $p_1(a) = p_1(b)$ and $p_2(a) \ne p_2(b)$,
+for $L = 2$ we have $\Delta = c_2 (2\sqrt{m + 1} - \sqrt{m} - \sqrt{m + 2})$ with
+$|c_2| \ge 1$, giving $|\Delta| \ge \frac{1}{4}(m + 2)^{-3/2} \ge \frac{3}{4}(m + 2)^{-5/2}$
+by Theorem~\ref{thm:narrow-k2}(2); for $L \ge 3$ ($m \ge 27$), $2 \mid (p_2(a) - p_2(b))$
+implies $|p_2(a) - p_2(b)| \ge 2$, and Lemma~\ref{lem:taylor-rem} at $d = 2$ bounds the
+remainder by $\frac{3}{16} (L/m)^3 \le \frac{3}{16 m^2}$, leaving
+$|\Delta| \ge \sqrt{m}(\frac{1}{4 m^2} - \frac{3}{16 m^2}) = \frac{1}{16 m^{3/2}} \ge \frac{3}{4}(m + L)^{-5/2}$
+since $12 m \le m^2 \le (m + L)^2$.
+For~(3), write $g(x) = 2\sqrt{x + 1} - \sqrt{x} - \sqrt{x + 2}$, so $W_3(m) = g(m) - g(m + 2)$;
+three applications of the Mean Value Theorem yield $\xi \in (m, m + 4)$ with
+$W_3(m) = \frac{3}{4}\xi^{-5/2}$.
 \end{proof}
 
 %-------------------------------------------------------------------------------
@@ -674,7 +788,7 @@ Theorem~\ref{thm:k3-5980}.
 \label{sec:cert}
 %-------------------------------------------------------------------------------
 
-All 54 exported theorems across 11 Lean~4.36.0 modules compile cleanly via
+All 59 exported theorems across 12 Lean~4.36.0 modules compile cleanly via
 \texttt{lake build SSRK3} with zero occurrences of \texttt{sorry}, \texttt{admit},
 \texttt{native\_decide}, \texttt{axiom}, \texttt{unsafe}, or \texttt{opaque}, and pass
 \texttt{lake env lean check\_axioms.lean} with strictly
@@ -682,7 +796,7 @@ All 54 exported theorems across 11 Lean~4.36.0 modules compile cleanly via
 
 \begin{table}[ht]
 \centering
-\caption{Lean~4.36.0 module architecture and axiom audit (54 theorems, 11 modules).}
+\caption{Lean~4.36.0 module architecture and axiom audit (59 theorems, 12 modules).}
 \label{tab:lean}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}l r l@{}}
@@ -690,13 +804,14 @@ All 54 exported theorems across 11 Lean~4.36.0 modules compile cleanly via
 Module & Thms & Key Exported Results \\
 \midrule
 \texttt{NarrowWindow} (v3) & 8 & \texttt{newton\_identity\_int}, \texttt{all\_k\_narrow\_window\_newton\_taylor}, \texttt{k2\_narrow\_window\_exact\_quarter}, \texttt{k2\_/k3\_narrow\_window\_upper\_sharp} \\
+\texttt{K3NarrowExact} (v3) & 5 & \texttt{pte3\_e3\_diff\_ge\_four}, \texttt{cubic\_interlacing\_of\_shift}, \texttt{three\_convex\_sum\_le}, \texttt{k3\_equal\_p1\_p2\_exact\_three\_quarters}, \texttt{k3\_narrow\_window\_exact\_three\_quarters} \\
 \texttt{SpreadAllK} (v3) & 6 & \texttt{balanced\_parseval\_identity}, \texttt{all\_k\_spread\_lower\_bound}, \texttt{all\_k\_spread\_lower\_bound\_nl}, \texttt{all\_k\_spread\_even\_parity\_lower\_bound} \\
 \texttt{BipartiteSOS} (v3) & 6 & \texttt{bipartite\_sos\_matrix\_ineq}, \texttt{all\_k\_bipartite\_sos\_lower\_bound}, \texttt{all\_k\_bipartite\_sos\_even\_parity\_lower\_bound} \\
 \texttt{GaloisTower} (v3) & 7 & \texttt{tower\_invariant\_is\_int}, \texttt{galois\_tower\_lower\_bound}, \texttt{galois\_tower\_odd\_hyperplane\_lower\_bound}, \texttt{p\_smooth\_ssr\_lower\_bound} \\
 \texttt{K3Sharp5980} (v3) & 2 & \texttt{k3\_lower\_bound\_all\_n\_5980}, \texttt{k3\_lower\_bound\_even\_parity\_5980} \\
 \texttt{PureCertS2} -- \texttt{SpreadAndSubfield} & 25 & Core v1/v2 theorems (\texttt{s2\_cert\_ok} zero axioms, $\Phi_3$ global max, all-$k$ Parseval \& parity) \\
 \midrule
-\textbf{Total} & \textbf{54} & Strictly \texttt{[propext, Classical.choice, Quot.sound]} (0 \texttt{sorry}) \\
+\textbf{Total} & \textbf{59} & Strictly \texttt{[propext, Classical.choice, Quot.sound]} (0 \texttt{sorry}) \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -738,6 +853,11 @@ Algorithmica \textbf{27} (2000), no.~1, 87--99.
 J.~Qian and C.~A.~Wang,
 \emph{How much precision is needed to compare two sums of square roots of integers?},
 Information Processing Letters \textbf{100} (2006), no.~5, 194--198.
+
+\bibitem{BorweinIngalls94}
+P.~Borwein and C.~Ingalls,
+\emph{The Prouhet--Tarry--Escott problem revisited},
+L'Enseignement Math\'ematique (2) \textbf{40} (1994), no.~1--2, 3--27.
 
 \bibitem{TOPP33}
 E.~D.~Demaine, J.~S.~B.~Mitchell, and J.~O'Rourke (eds.),

@@ -9,3 +9,4 @@ import SSRK3.SpreadAllK
 import SSRK3.GaloisTower
 import SSRK3.K3Sharp5980
 import SSRK3.NarrowWindow
+import SSRK3.K3NarrowExact
