@@ -19,7 +19,7 @@ jobs:
         run: |
           lake exe cache get
           lake build SSRK3
-      - name: Audit all 46 theorems & forbid sorry/admit/native_decide/axiom/unsafe/opaque
+      - name: Audit all 54 theorems & forbid sorry/admit/native_decide/axiom/unsafe/opaque
         working-directory: lean
         run: |
           ! grep -rnE "\b(sorry|admit|native_decide|axiom |unsafe |opaque )\b" SSRK3/ SSRK3.lean

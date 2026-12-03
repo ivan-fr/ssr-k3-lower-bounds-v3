@@ -292,6 +292,83 @@ def verify_thm4_galois_tower():
         print(f"[OK] Random even-sum half-norm k={k}: min v2 = {min_obs} == 2^(2k-2)")
 
 
+def verify_narrow_window():
+    # 1. Exhaustive k=2 narrow-window check at (m=100, L=10) [L^2 = 100 <= m]:
+    #    exact bound 1 / (4 * (m+L)^(3/2)) <= |Delta|, matched by {m, m+2} vs {m+1, m+1}
+    m, L = 100, 10
+    n = m + L
+    lb_k2 = Decimal(1) / (Decimal(4) * Decimal(n) * Decimal(n).sqrt())
+    min_gap = None
+    vals = [m + t for t in range(L + 1)]
+    sqrts = {x: Decimal(x).sqrt() for x in vals}
+    sums2 = []
+    for i, a1 in enumerate(vals):
+        for a2 in vals[i:]:
+            sums2.append(sqrts[a1] + sqrts[a2])
+    sums2.sort()
+    for x, y in zip(sums2, sums2[1:]):
+        diff = y - x
+        if diff > Decimal("1e-100"):
+            if min_gap is None or diff < min_gap:
+                min_gap = diff
+    w2 = 2 * Decimal(m + 1).sqrt() - Decimal(m).sqrt() - Decimal(m + 2).sqrt()
+    ub_k2 = Decimal(1) / (Decimal(4) * Decimal(m) * Decimal(m).sqrt())
+    assert lb_k2 <= min_gap <= w2 <= ub_k2
+    print(
+        f"[OK] Thm 3D k=2 narrow window (m={m}, L={L}, L^2<=m): "
+        f"lb={float(lb_k2):.6e} <= min_gap={float(min_gap):.6e} <= witness={float(w2):.6e} <= ub={float(ub_k2):.6e}"
+    )
+
+    # 2. Exhaustive k=3 narrow-window check at (m=1600, L=4) [6 * 4^4 = 1536 <= 1600]:
+    #    two-sided bound: 3/(32 m^(5/2)) <= min_gap <= W_3(m) < 3/(4 m^(5/2))
+    m3, L3 = 1600, 4
+    lb_k3 = Decimal(3) / (Decimal(32) * (Decimal(m3) ** 2) * Decimal(m3).sqrt())
+    ub_k3 = Decimal(3) / (Decimal(4) * (Decimal(m3) ** 2) * Decimal(m3).sqrt())
+    vals3 = [m3 + t for t in range(L3 + 1)]
+    sqrts3 = {x: Decimal(x).sqrt() for x in vals3}
+    sums3 = []
+    for i, a1 in enumerate(vals3):
+        for j in range(i, len(vals3)):
+            for p in range(j, len(vals3)):
+                sums3.append(sqrts3[a1] + sqrts3[vals3[j]] + sqrts3[vals3[p]])
+    sums3.sort()
+    min_gap3 = None
+    for x, y in zip(sums3, sums3[1:]):
+        diff = y - x
+        if diff > Decimal("1e-100"):
+            if min_gap3 is None or diff < min_gap3:
+                min_gap3 = diff
+    w3 = (
+        2 * Decimal(m3 + 1).sqrt()
+        + Decimal(m3 + 4).sqrt()
+        - Decimal(m3).sqrt()
+        - 2 * Decimal(m3 + 3).sqrt()
+    )
+    assert lb_k3 <= min_gap3 < ub_k3
+    assert abs(min_gap3 - w3) < Decimal("1e-200")
+    print(
+        f"[OK] Thm 3C/3E k=3 narrow window (m={m3}, L={L3}, 6*L^4<=m): "
+        f"lb={float(lb_k3):.6e} <= min_gap={float(min_gap3):.6e} == witness={float(w3):.6e} < ub={float(ub_k3):.6e}"
+    )
+
+    # 3. Verify all-k Newton-Taylor coefficients (k/2) * |binom(1/2, k)| for k = 1..6
+    expected_c = {
+        1: Fraction(1, 4),
+        2: Fraction(1, 8),
+        3: Fraction(3, 32),
+        4: Fraction(5, 64),
+        5: Fraction(35, 512),
+        6: Fraction(63, 1024),
+    }
+    for k in range(1, 7):
+        ck = Fraction(1, 1)
+        for j in range(k):
+            ck *= Fraction(1 - 2 * j, 2 * (j + 1))
+        val = Fraction(k, 2) * abs(ck)
+        assert val == expected_c[k], f"Mismatch at k={k}: {val} != {expected_c[k]}"
+    print("[OK] Thm 3C all-k Newton-Taylor constants (k/2)|binom(1/2,k)| verified for k = 1..6")
+
+
 def verify_phi4_slice():
     lo, hi = Decimal("0.8183948"), Decimal("0.8183949")
     assert Q4_crit(lo) > 0 and Q4_crit(hi) < 0
@@ -315,6 +392,8 @@ def main():
     verify_thm2_bipartite_sos()
     print()
     verify_thm3_spread_all_k()
+    print()
+    verify_narrow_window()
     print()
     verify_thm4_galois_tower()
     print()
